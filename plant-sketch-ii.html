@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Plant Sketch II | Botanical Grids</title>
+    <script src="auth.js"></script>
+    <style>
+      :root {
+        --ink: #e7e2d1;
+        --muted: #9aa293;
+        --paper: #101712;
+        --paper-deep: #19251b;
+        --moss: #8fa77b;
+        --moss-dark: #c5d0b8;
+        --rust: #c18467;
+        --line: rgba(190, 169, 113, 0.34);
+        --shadow: rgba(0, 0, 0, 0.52);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        padding: 24px;
+        color: var(--ink);
+        font-family: Georgia, "Times New Roman", serif;
+        background:
+          radial-gradient(circle at 12% 8%, rgba(193, 132, 103, 0.13), transparent 24%),
+          repeating-linear-gradient(0deg, rgba(143, 167, 123, 0.045) 0, rgba(143, 167, 123, 0.045) 1px, transparent 1px, transparent 5px),
+          #050806;
+      }
+
+      .page {
+        width: min(1380px, 100%);
+        margin: 0 auto;
+        border: 1px solid var(--line);
+        background: var(--paper);
+        box-shadow: 0 22px 55px var(--shadow);
+      }
+
+      .hero {
+        padding: 28px 34px 24px;
+        border-bottom: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.045);
+      }
+
+      .kicker {
+        margin: 0 0 9px;
+        color: var(--rust);
+        font: 0.68rem Consolas, "Courier New", monospace;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+      }
+
+      h1, h2, h3 { font-weight: normal; }
+
+      h1 {
+        margin: 0 0 8px;
+        color: var(--moss-dark);
+        font-size: clamp(2rem, 4vw, 3.4rem);
+        line-height: 1;
+      }
+
+      .subtitle {
+        max-width: 780px;
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .back-link {
+        display: inline-block;
+        margin: 16px 34px 0;
+        color: var(--rust);
+        font: 0.72rem Consolas, "Courier New", monospace;
+        letter-spacing: 0.12em;
+        text-decoration: none;
+        text-transform: uppercase;
+      }
+
+      .exhibit {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 22px;
+        padding: 22px 34px 34px;
+      }
+
+      .sketch-panel,
+      .grids-panel {
+        min-width: 0;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.035);
+        padding: 20px;
+      }
+
+      .panel-heading {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 16px;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 12px;
+      }
+
+      .panel-heading h2 {
+        margin: 0;
+        color: var(--moss-dark);
+        font-size: 1.3rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .plate-count {
+        color: var(--rust);
+        font: 0.7rem Consolas, "Courier New", monospace;
+        white-space: nowrap;
+      }
+
+      .sketch-stage {
+        position: relative;
+        display: grid;
+        min-height: 560px;
+        place-items: center;
+        overflow: hidden;
+        border: 1px solid rgba(190, 169, 113, 0.32);
+        background:
+          repeating-linear-gradient(0deg, rgba(143, 167, 123, 0.055) 0, rgba(143, 167, 123, 0.055) 1px, transparent 1px, transparent 6px),
+          #0b110d;
+      }
+
+      .sketch-stage::before {
+        content: "FIELD PLATE // DS-BOT-002";
+        position: absolute;
+        top: 14px;
+        left: 16px;
+        color: rgba(190, 169, 113, 0.66);
+        font: 0.62rem Consolas, "Courier New", monospace;
+        letter-spacing: 0.12em;
+      }
+
+      .sketch-stage svg {
+        width: min(88%, 470px);
+        height: auto;
+        max-height: 500px;
+      }
+
+      .sketch-stage img {
+        width: min(88%, 470px);
+        max-height: 500px;
+        object-fit: contain;
+        cursor: zoom-in;
+      }
+
+      .leaf-plate {
+        display: grid;
+        width: min(92%, 500px);
+        justify-items: center;
+        padding: 8px 12px 10px;
+        background: #D9C69C;
+      }
+
+      .leaf-plate svg {
+        width: 100%;
+        max-height: 420px;
+      }
+
+      .leaf-categories {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px 18px;
+        width: 100%;
+        margin-top: -4px;
+        color: #000;
+        font: 0.62rem Consolas, "Courier New", monospace;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .species-puzzle {
+        display: block;
+        width: 100%;
+        margin-top: 12px;
+        color: #000;
+        font: 0.62rem Consolas, "Courier New", monospace;
+        text-transform: uppercase;
+      }
+
+      .image-lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        display: grid;
+        place-items: center;
+        padding: 28px;
+        background: rgba(2, 4, 3, 0.92);
+        overflow: hidden;
+        cursor: zoom-out;
+      }
+
+      .image-lightbox img {
+        max-width: 94vw;
+        max-height: 94vh;
+        object-fit: contain;
+        box-shadow: 0 18px 60px rgba(0, 0, 0, 0.75);
+        cursor: default;
+      }
+
+      .image-magnifier {
+        position: fixed;
+        z-index: 31;
+        width: 180px;
+        height: 180px;
+        border: 3px solid var(--rust);
+        border-radius: 50%;
+        background-repeat: no-repeat;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.7), inset 0 0 0 2px rgba(2, 4, 3, 0.65);
+        pointer-events: auto;
+        transform: translate(-50%, -50%);
+        display: none;
+        cursor: grab;
+      }
+
+      .image-magnifier.dragging {
+        cursor: grabbing;
+      }
+
+      .sketch-caption {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        margin-top: 12px;
+        color: var(--muted);
+        font: 0.74rem/1.5 Consolas, "Courier New", monospace;
+        text-transform: uppercase;
+      }
+
+      .carousel-controls {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 18px;
+      }
+
+      .carousel-button {
+        flex: 1;
+        border: 1px solid var(--moss);
+        padding: 12px 14px;
+        background: rgba(143, 167, 123, 0.1);
+        color: var(--moss-dark);
+        cursor: pointer;
+        font: 0.72rem Consolas, "Courier New", monospace;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .carousel-button:hover,
+      .carousel-button:focus-visible {
+        background: var(--moss);
+        color: #101712;
+        outline: none;
+      }
+
+      .authorization-code {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 7px;
+        margin-top: 16px;
+        color: var(--muted);
+        font: 0.72rem Consolas, "Courier New", monospace;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .authorization-code-label { margin-right: 2px; }
+
+      .authorization-code input {
+        width: 24px;
+        height: 30px;
+        border: 1px solid var(--line);
+        border-radius: 0;
+        background: rgba(255, 255, 255, 0.045);
+        color: var(--moss-dark);
+        outline: none;
+        text-align: center;
+        font: 0.9rem Consolas, "Courier New", monospace;
+        text-transform: uppercase;
+      }
+
+      .authorization-code input:focus {
+        border-color: var(--rust);
+        box-shadow: 0 0 0 2px rgba(193, 132, 103, 0.18);
+      }
+
+      .matrix-reveal {
+        display: none;
+        margin-top: 14px;
+        border: 1px solid rgba(126, 255, 147, 0.28);
+        background: rgba(2, 8, 5, 0.92);
+        padding: 14px 16px;
+        min-height: 40px;
+        font: 0.82rem/1.6 Consolas, "Courier New", monospace;
+        letter-spacing: 0.03em;
+      }
+
+      .matrix-reveal.visible { display: block; }
+
+      .matrix-line {
+        min-height: 1.6em;
+        text-transform: uppercase;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .matrix-line .mx-green { color: #7eff93; }
+      .matrix-line .mx-red { color: #ff6b57; }
+      .matrix-line .mx-bold { font-weight: bold; }
+      .matrix-line .mx-italic { font-style: italic; }
+
+      .grid-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .grid-card {
+        border: 1px solid var(--line);
+        padding: 12px;
+        background: rgba(255, 255, 255, 0.045);
+      }
+
+      .grid-card h3 {
+        min-height: 2.2em;
+        margin: 0 0 9px;
+        color: var(--moss-dark);
+        font-size: 0.86rem;
+        line-height: 1.25;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .letter-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        border-top: 1px solid rgba(190, 169, 113, 0.42);
+        border-left: 1px solid rgba(190, 169, 113, 0.42);
+      }
+
+      .letter-cell {
+        display: grid;
+        aspect-ratio: 1;
+        place-items: center;
+        border-right: 1px solid rgba(190, 169, 113, 0.42);
+        border-bottom: 1px solid rgba(190, 169, 113, 0.42);
+        color: var(--ink);
+        font: 0.95rem Consolas, "Courier New", monospace;
+      }
+
+      .grid-note {
+        margin: 9px 0 0;
+        color: var(--muted);
+        font: 0.63rem Consolas, "Courier New", monospace;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      @media (max-width: 900px) {
+        body { padding: 12px; }
+        .hero, .exhibit { padding-left: 18px; padding-right: 18px; }
+        .exhibit { grid-template-columns: 1fr; }
+      }
+
+      @media (max-width: 500px) {
+        .grid-list { grid-template-columns: 1fr; }
+        .sketch-stage { min-height: 430px; }
+        .sketch-caption { flex-direction: column; gap: 4px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header class="hero">
+        <p class="kicker">Field Archive // Comparative Plate Series</p>
+        <h1>Plant Sketch II</h1>
+        <p class="subtitle">Twelve reconstructed botany plates sit beside the measured traits Whitlock recorded while comparing the wetland specimens.</p>
+      </header>
+
+      <a class="back-link" href="index.html">&larr; Return to Archive</a>
+
+      <section class="exhibit" aria-label="Plant Sketch II exhibit">
+        <section class="sketch-panel" aria-labelledby="sketch-title">
+          <div class="panel-heading">
+            <h2 id="sketch-title">Botany Sketches</h2>
+            <span class="plate-count" id="plate-count">PLATE 01 / 12</span>
+          </div>
+          <div class="sketch-stage" id="sketch-stage" aria-live="polite"></div>
+          <div class="sketch-caption">
+            <span id="sketch-name">SAMPLE #1</span>
+            <span id="sketch-date">April 18, 1931</span>
+          </div>
+          <div class="carousel-controls">
+            <button class="carousel-button" id="previous-sketch" type="button">&larr; Previous image</button>
+            <button class="carousel-button" id="next-sketch" type="button">Next image &rarr;</button>
+          </div>
+          <div class="authorization-code" id="authorization-code" aria-label="Authorization Code">
+            <span class="authorization-code-label">Authorization Code:</span>
+          </div>
+          <div class="matrix-reveal" id="matrix-reveal" aria-live="polite"></div>
+        </section>
+
+        <section class="grids-panel" aria-labelledby="grids-title">
+          <div class="panel-heading">
+            <h2 id="grids-title">Botanical Grids</h2>
+            <span class="plate-count">6 TRAITS / 25 CELLS</span>
+          </div>
+          <div class="grid-list" id="grid-list"></div>
+        </section>
+      </section>
+    </main>
+
+    <script>
+      const sketches = [
+        ['SAMPLE #1', 'April 18, 1931', 2, 4, 5, 'Aloe Vera.jpg'],
+        ['SAMPLE #2', 'April 18, 1931', 3, 5, 6, 'Ilex decidua.jpg'],
+        ['SAMPLE #3', 'April 19, 1931', 4, 3, 7, 'Solanum dulcamara.jpg'],
+        ['SAMPLE #4', 'April 19, 1931', 5, 6, 5, 'Sonchus asper.jpg'],
+        ['SAMPLE #5', 'April 20, 1931', 3, 7, 8, ['7', '14cm', '8', '3cm', '7', '18mm']],
+        ['SAMPLE #6', 'April 20, 1931', 6, 4, 6, ['7', '20cm', '4', '8mm', '2', '19mm']],
+        ['SAMPLE #7', 'April 21, 1931', 4, 8, 7, ['0', '11cm', '19', '9mm', '2', '0']],
+        ['SAMPLE #8', 'April 21, 1931', 5, 5, 9, ['8', '24cm', '3', '4cm', '3', '4cm']],
+        ['SAMPLE #9', 'April 22, 1931', 2, 6, 5, 'Acer saccharinum', ['21', '16cm', '11', '5cm', '7', '12mm']],
+        ['SAMPLE #10', 'April 22, 1931', 4, 9, 8, 'Symplocarpus foetidus', ['6', '22cm', '13', '4cm', '8', '7mm']],
+        ['SAMPLE #11', 'April 23, 1931', 6, 7, 7, 'Quercus velutina', ['4', '19cm', '15', '7cm', '19', '15mm']],
+        ['SAMPLE #12', 'April 23, 1931', 3, 4, 9, 'Solanum nigrum', ['9', '18cm', '10', '3cm', '6', '11mm']]
+      ];
+
+      const gridData = [
+        ['Grid #1: Number of Petals', 'Q', 'M', 'Z', 'A', 'R', 'T', 'N', 'V', 'C', 'L', 'P', 'X', 'E', 'H', 'K', 'W', 'B', 'J', 'D', 'S', 'F', 'G', 'Y', 'U', 'O'],
+        ['Grid #2: Stem Length', 'H', 'Q', 'L', 'Z', 'B', 'Y', 'T', 'R', 'M', 'C', 'V', 'N', 'X', 'A', 'P', 'J', 'S', 'D', 'W', 'K', 'F', 'U', 'E', 'G', 'O'],
+        ['Grid #3: Number of Leaves', 'V', 'B', 'I', 'N', 'L', 'R', 'X', 'C', 'H', 'T', 'M', 'Z', 'P', 'K', 'D', 'W', 'A', 'G', 'J', 'Y', 'S', 'F', 'U', 'O', 'E'],
+        ['Grid #4: Maximum Leaf Diameter', 'J', 'X', 'C', 'R', 'V', 'M', 'Q', 'E', 'T', 'Z', 'B', 'L', 'N', 'W', 'A', 'K', 'Y', 'D', 'P', 'F', 'H', 'U', 'G', 'S', 'O'],
+        ['Grid #5: Number of Leaf Lobes', 'P', 'T', 'Y', 'K', 'D', 'Q', 'A', 'V', 'M', 'H', 'S', 'X', 'R', 'C', 'N', 'L', 'G', 'W', 'E', 'U', 'B', 'J', 'Z', 'F', 'O'],
+        ['Grid #6: Petal Width', 'Z', 'R', 'F', 'M', 'T', 'C', 'I', 'Y', 'L', 'A', 'W', 'K', 'H', 'V', 'P', 'D', 'X', 'E', 'N', 'B', 'U', 'J', 'S', 'G', 'O']
+      ];
+
+      let currentSketch = 0;
+      const stage = document.getElementById('sketch-stage');
+      const plateCount = document.getElementById('plate-count');
+      const sketchName = document.getElementById('sketch-name');
+      const sketchDate = document.getElementById('sketch-date');
+      const authorizationCode = document.getElementById('authorization-code');
+      const authorizationProgressKey = 'plant-sketch-ii-authorization-code';
+      const savedAuthorizationCode = museumAuth.getProgress(authorizationProgressKey, '');
+
+      const matrixReveal = document.getElementById('matrix-reveal');
+      const unidentifiedRevealedKey = 'plant-sketch-ii-unidentified-revealed';
+      const unidentifiedLines = [
+        [{ text: 'ARCHIVE STATUS: ', cls: 'mx-green mx-bold' }, { text: 'CLASSIFICATION FAILED', cls: 'mx-red mx-bold' }],
+        [{ text: 'SPECIMEN STATUS: ', cls: 'mx-green mx-bold' }, { text: 'UNIDENTIFIED', cls: 'mx-red mx-bold' }],
+        [{ text: 'THE ASSOCIATED FIELD RECORD CONTAINS NO USABLE LOCATION DESCRIPTION.', cls: 'mx-red' }],
+        [],
+        [{ text: 'COORDINATES RECOVERED.', cls: 'mx-green mx-bold' }],
+        [{ text: 'DS-F-012', cls: 'mx-green mx-bold' }],
+        [{ text: '30\u00B0 XX\' XX" N', cls: 'mx-green' }],
+        [{ text: '086\u00B0 XX\' XX" W', cls: 'mx-green' }],
+        [{ text: 'FIELD MATERIALS REQUIRED.', cls: 'mx-green mx-bold' }],
+        [{ text: 'DO NOT DISCARD ANYTHING RECOVERED FROM THE SITE.', cls: 'mx-green mx-italic' }],
+      ];
+      let unidentifiedTriggered = museumAuth.getProgress(unidentifiedRevealedKey, 'false') === 'true';
+
+      function showUnidentifiedTerminal(animate) {
+        matrixReveal.classList.add('visible');
+        matrixReveal.innerHTML = '';
+
+        if (!animate) {
+          unidentifiedLines.forEach(segments => {
+            const lineElement = document.createElement('div');
+            lineElement.className = 'matrix-line';
+            segments.forEach(segment => {
+              const span = document.createElement('span');
+              span.className = segment.cls;
+              span.textContent = segment.text;
+              lineElement.appendChild(span);
+            });
+            matrixReveal.appendChild(lineElement);
+          });
+          return;
+        }
+
+        let lineIndex = 0;
+        function typeLine() {
+          if (lineIndex >= unidentifiedLines.length) return;
+          const segments = unidentifiedLines[lineIndex];
+          const lineElement = document.createElement('div');
+          lineElement.className = 'matrix-line';
+          matrixReveal.appendChild(lineElement);
+
+          if (segments.length === 0) {
+            lineIndex += 1;
+            window.setTimeout(typeLine, 200);
+            return;
+          }
+
+          let segmentIndex = 0;
+          let charIndex = 0;
+          let span = null;
+          function typeChar() {
+            const segment = segments[segmentIndex];
+            if (!span) {
+              span = document.createElement('span');
+              span.className = segment.cls;
+              lineElement.appendChild(span);
+            }
+            span.textContent += segment.text[charIndex];
+            charIndex += 1;
+            if (charIndex >= segment.text.length) {
+              segmentIndex += 1;
+              charIndex = 0;
+              span = null;
+              if (segmentIndex >= segments.length) {
+                lineIndex += 1;
+                window.setTimeout(typeLine, 260);
+                return;
+              }
+            }
+            window.setTimeout(typeChar, 16 + Math.random() * 20);
+          }
+          typeChar();
+        }
+        typeLine();
+      }
+
+      function checkUnidentifiedCode() {
+        if (unidentifiedTriggered) return;
+        const fields = Array.from(authorizationCode.querySelectorAll('input'));
+        const code = fields.map(field => field.value).join('');
+        if (code !== 'UNIDENTIFIED') return;
+        unidentifiedTriggered = true;
+        museumAuth.setProgress('plant-sketch-ii-unidentified-completed', 'true');
+        museumAuth.setProgress(unidentifiedRevealedKey, 'true');
+        showUnidentifiedTerminal(true);
+      }
+
+      if (unidentifiedTriggered) showUnidentifiedTerminal(false);
+
+      for (let index = 0; index < 12; index += 1) {
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.maxLength = 1;
+        input.autocomplete = 'off';
+        input.inputMode = 'text';
+        input.setAttribute('aria-label', `Authorization code character ${index + 1}`);
+        input.value = savedAuthorizationCode[index] || '';
+        input.addEventListener('input', () => {
+          input.value = input.value.slice(-1).toUpperCase();
+          const fields = Array.from(authorizationCode.querySelectorAll('input'));
+          museumAuth.setProgress(authorizationProgressKey, fields.map(field => field.value).join(''));
+          checkUnidentifiedCode();
+          if (input.value && fields[index + 1]) fields[index + 1].focus();
+        });
+        input.addEventListener('keydown', event => {
+          const fields = Array.from(authorizationCode.querySelectorAll('input'));
+          if (event.key === 'Backspace' && !input.value && fields[index - 1]) {
+            fields[index - 1].focus();
+          }
+          if (event.key === 'ArrowLeft' && fields[index - 1]) {
+            event.preventDefault();
+            fields[index - 1].focus();
+          }
+          if (event.key === 'ArrowRight' && fields[index + 1]) {
+            event.preventDefault();
+            fields[index + 1].focus();
+          }
+        });
+        authorizationCode.appendChild(input);
+      }
+
+      function makeSketch(seed, leaves, height, petals, imageSource, measurements, species, speciesMeasurements) {
+        if (imageSource) {
+          return `<img src="${encodeURI(imageSource)}" alt="Botanical illustration for sample ${seed}" />`;
+        }
+        if (seed >= 5 && seed <= 8) {
+          return makeLeafSketch(seed, seed === 5 ? 6 : seed === 6 ? 1 : seed === 7 ? 4 : 3, measurements);
+        }
+        if (seed >= 9 && seed <= 12) {
+          return makeSpeciesSketch(seed, species, speciesMeasurements);
+        }
+        const leafMarkup = Array.from({ length: leaves }, (_, index) => {
+          const y = 440 - index * (height * 8);
+          const side = index % 2 === 0 ? -1 : 1;
+          const x = 250 + side * (35 + (index % 3) * 8);
+          const rotation = side * (24 + (index % 2) * 14);
+          return `<ellipse cx="${x}" cy="${y}" rx="${28 + seed * 2}" ry="${12 + (index % 3) * 3}" transform="rotate(${rotation} ${x} ${y})" />`;
+        }).join('');
+        const petalMarkup = Array.from({ length: petals }, (_, index) => {
+          const angle = (index * 360) / petals;
+          return `<ellipse cx="250" cy="104" rx="${12 + seed}" ry="34" transform="rotate(${angle} 250 104)" />`;
+        }).join('');
+        return `<svg viewBox="0 0 500 540" role="img" aria-label="Botanical line drawing plate ${seed}">
+          <g fill="none" stroke="#93ae86" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
+            <path d="M250 492 C${235 - seed * 3} 390 ${270 + seed * 2} 260 250 112" />
+            <path d="M250 492 C210 506 180 505 150 492" />
+            ${leafMarkup}
+            ${petalMarkup}
+            <circle cx="250" cy="104" r="13" />
+            <path d="M250 492 C208 497 170 481 132 458 M250 492 C294 497 332 481 368 458" opacity="0.5" />
+          </g>
+          <g fill="#a7664b" opacity="0.72">
+            <circle cx="${212 + seed}" cy="${390 - seed * 2}" r="3" />
+            <circle cx="${288 - seed}" cy="${340 + seed}" r="3" />
+            <circle cx="250" cy="${210 + seed * 2}" r="3" />
+          </g>
+          <text x="250" y="526" text-anchor="middle" fill="#93ae86" font-family="Consolas, monospace" font-size="12" letter-spacing="2">PLATE ${String(seed).padStart(2, '0')}</text>
+        </svg>`;
+      }
+
+      function makeLeafSketch(seed, missingVein, measurements) {
+        const veinOffsets = [54, 92, 130, 168, 206, 244];
+        const veinLengths = {
+          5: [58, 83, 103, 88, 68, 48],
+          6: [46, 72, 96, 112, 80, 56],
+          7: [64, 76, 91, 106, 74, 43],
+          8: [51, 88, 108, 94, 61, 52]
+        }[seed];
+        const sideShape = seed % 2 === 0 ? 1 : -1;
+        const outline = seed === 5
+          ? 'M250 470 C184 428 126 350 116 258 C106 165 160 82 250 46 C340 82 394 165 384 258 C374 350 316 428 250 470 Z'
+          : seed === 6
+            ? 'M250 476 C174 430 118 342 124 250 C130 157 176 86 250 42 C324 86 370 157 376 250 C382 342 326 430 250 476 Z'
+            : seed === 7
+              ? 'M250 464 C190 430 134 352 120 264 C106 174 154 92 250 50 C346 92 394 174 380 264 C366 352 310 430 250 464 Z'
+              : 'M250 482 C178 430 132 346 128 254 C124 160 174 78 250 38 C326 78 376 160 372 254 C368 346 322 430 250 482 Z';
+        const veins = veinOffsets.map((offset, index) => {
+          const veinNumber = index + 1;
+          if (veinNumber === missingVein) return '';
+          const curve = 14 + ((seed + index) % 3) * 7;
+          const leftX = 250 - veinLengths[index];
+          const rightX = 250 + veinLengths[index];
+          const y = 470 - offset * 1.38;
+          return `<path d="M250 ${y + 4} C${leftX + curve} ${y - 4} ${leftX + 8} ${y - 22} ${leftX} ${y - 30}" /><path d="M250 ${y + 4} C${rightX - curve} ${y - 4} ${rightX - 8} ${y - 22} ${rightX} ${y - 30}" />`;
+        }).join('');
+        return `<div class="leaf-plate">
+          <svg viewBox="0 0 500 540" role="img" aria-label="Symmetrical leaf line drawing for sample ${seed}">
+            <rect width="500" height="540" fill="#D9C69C" />
+            <g fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="${outline}" />
+              <path d="M250 478 C${250 + sideShape * (seed - 6) * 3} 350 250 220 250 54" />
+              ${veins}
+            </g>
+            <text x="250" y="518" text-anchor="middle" fill="#000" font-family="Consolas, monospace" font-size="12" letter-spacing="2">SAMPLE #${seed}</text>
+          </svg>
+          <div class="leaf-categories" aria-label="Sample ${seed} measurement categories">
+            <span># of Petals: ${measurements[0]}</span>
+            <span>Stem Length: ${measurements[1]}</span>
+            <span># of Leaves: ${measurements[2]}</span>
+            <span>Max. Leaf Diameter: ${measurements[3]}</span>
+            <span># of Leaf Lobes: ${measurements[4]}</span>
+            <span>Petal Width: ${measurements[5]}</span>
+          </div>
+        </div>`;
+      }
+
+      function makeSpeciesSketch(seed, species, measurements) {
+        const puzzlePrompts = {
+          9: 'Central Stem Count: ????',
+          10: 'Symmetrical Items (Count Doubles): ????',
+          11: 'Leaves On Single Side: ????',
+          12: 'Split Down ???? Section(s)'
+        };
+        const speciesShapes = {
+          9: '<path d="M250 476 L238 318 L174 386 L188 282 L96 304 L178 236 L104 184 L212 198 L198 84 L250 170 L302 84 L288 198 L396 184 L322 236 L404 304 L312 282 L326 386 L262 318 Z" /><path d="M250 470 L250 104 M250 254 L178 236 M250 254 L322 236 M250 208 L212 198 M250 208 L288 198 M250 286 L174 386 M250 286 L326 386" />',
+          10: '<path d="M250 474 C196 448 126 370 112 270 C102 196 136 126 198 88 C216 76 234 72 250 76 C266 72 284 76 302 88 C364 126 398 196 388 270 C374 370 304 448 250 474 Z" /><path d="M250 466 C250 360 250 250 250 92 M250 314 C204 268 158 250 122 252 M250 314 C296 268 342 250 378 252 M250 238 C204 198 164 184 132 190 M250 238 C296 198 336 184 368 190" /><path d="M196 190 C166 138 182 92 226 82 C216 126 204 164 196 190 Z" /><path d="M304 190 C334 138 318 92 274 82 C284 126 296 164 304 190 Z" />',
+          11: '<path d="M250 472 C218 430 192 382 178 330 L132 344 L158 292 L94 276 L160 242 L112 198 L184 210 L164 144 L222 180 L250 78 L278 180 L336 144 L316 210 L388 198 L340 242 L406 276 L342 292 L368 344 L322 330 C308 382 282 430 250 472 Z" /><path d="M250 466 L250 92 M250 252 L160 242 M250 252 L340 242 M250 214 L184 210 M250 214 L316 210 M250 300 L178 330 M250 300 L322 330" /><path d="M250 104 L250 74 M176 214 L150 194 M324 214 L350 194 M114 282 L86 278 M386 282 L414 278" />',
+          12: '<path d="M250 464 C214 420 160 354 138 276 C124 222 146 172 190 154 C218 142 236 150 250 168 C264 150 282 142 310 154 C354 172 376 222 362 276 C340 354 286 420 250 464 Z" /><path d="M250 456 C250 350 250 250 250 170 M250 288 C208 254 168 248 140 262 M250 288 C292 254 332 248 360 262 M250 350 C214 322 184 322 162 338 M250 350 C286 322 316 322 338 338" /><path d="M250 152 C222 116 174 116 150 142 C184 170 220 176 250 152 Z M250 152 C278 116 326 116 350 142 C316 170 280 176 250 152 Z" /><circle cx="150" cy="142" r="10" /><circle cx="350" cy="142" r="10" /><circle cx="182" cy="126" r="8" /><circle cx="318" cy="126" r="8" />'
+        }[seed];
+        return `<div class="leaf-plate">
+          <svg viewBox="0 0 500 540" role="img" aria-label="${species} line drawing for sample ${seed}">
+            <rect width="500" height="540" fill="#D9C69C" />
+            <g fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              ${speciesShapes}
+            </g>
+            <text x="250" y="518" text-anchor="middle" fill="#000" font-family="Consolas, monospace" font-size="12" letter-spacing="1">${species}</text>
+          </svg>
+          <div class="leaf-categories" aria-label="Sample ${seed} measurement categories">
+            <span># of Petals: ${measurements[0]}</span>
+            <span>Stem Length: ${measurements[1]}</span>
+            <span># of Leaves: ${measurements[2]}</span>
+            <span>Max. Leaf Diameter: ${measurements[3]}</span>
+            <span># of Leaf Lobes: ${measurements[4]}</span>
+            <span>Petal Width: ${measurements[5]}</span>
+          </div>
+          <div class="species-puzzle">${puzzlePrompts[seed]}</div>
+        </div>`;
+      }
+
+      function renderSketch() {
+        const [name, date, leaves, height, petals, imageSourceOrMeasurements, speciesMeasurements] = sketches[currentSketch];
+        const imageSource = typeof imageSourceOrMeasurements === 'string' && imageSourceOrMeasurements.endsWith('.jpg') ? imageSourceOrMeasurements : undefined;
+        const measurements = Array.isArray(imageSourceOrMeasurements) ? imageSourceOrMeasurements : undefined;
+        const species = typeof imageSourceOrMeasurements === 'string' && !imageSource ? imageSourceOrMeasurements : undefined;
+        stage.innerHTML = makeSketch(currentSketch + 1, leaves, height, petals, imageSource, measurements, species, speciesMeasurements);
+        plateCount.textContent = `PLATE ${String(currentSketch + 1).padStart(2, '0')} / 12`;
+        sketchName.textContent = name;
+        sketchDate.textContent = date;
+      }
+
+      function renderGrids() {
+        const gridList = document.getElementById('grid-list');
+        gridList.innerHTML = gridData.map(([title, ...letters]) => `
+          <article class="grid-card">
+            <h3>${title}</h3>
+            <div class="letter-grid" aria-label="${title} scrambled letter grid">
+              ${letters.map(letter => `<span class="letter-cell">${letter}</span>`).join('')}
+            </div>
+            <p class="grid-note">Scrambled observation index</p>
+          </article>
+        `).join('');
+      }
+
+      function openImageLightbox(image) {
+        const lightbox = document.createElement('div');
+        const enlargedImage = document.createElement('img');
+        const magnifier = document.createElement('div');
+        lightbox.className = 'image-lightbox';
+        magnifier.className = 'image-magnifier';
+        enlargedImage.src = image.src;
+        enlargedImage.alt = image.alt;
+        lightbox.appendChild(enlargedImage);
+        lightbox.appendChild(magnifier);
+        document.body.appendChild(lightbox);
+
+        const updateMagnifier = (clientX, clientY) => {
+          const imageBounds = enlargedImage.getBoundingClientRect();
+          const lensRadius = 90;
+          const edgeReach = 42;
+          const x = Math.max(imageBounds.left - edgeReach, Math.min(imageBounds.right + edgeReach, clientX));
+          const y = Math.max(imageBounds.top - edgeReach, Math.min(imageBounds.bottom + edgeReach, clientY));
+          if (imageBounds.width < lensRadius * 2 || imageBounds.height < lensRadius * 2) return;
+          const zoom = 2;
+          const lensSize = 180;
+          magnifier.style.display = 'block';
+          magnifier.style.left = `${x}px`;
+          magnifier.style.top = `${y}px`;
+          magnifier.style.backgroundImage = `url("${enlargedImage.src}")`;
+          magnifier.style.backgroundSize = `${imageBounds.width * zoom}px ${imageBounds.height * zoom}px`;
+          magnifier.style.backgroundPosition = `-${(x - imageBounds.left) * zoom - lensSize / 2}px -${(y - imageBounds.top) * zoom - lensSize / 2}px`;
+        };
+
+        const positionLensAtCenter = () => {
+          const imageBounds = enlargedImage.getBoundingClientRect();
+          updateMagnifier((imageBounds.left + imageBounds.right) / 2, (imageBounds.top + imageBounds.bottom) / 2);
+        };
+
+        magnifier.addEventListener('pointerdown', event => {
+          event.stopPropagation();
+          magnifier.setPointerCapture(event.pointerId);
+          magnifier.classList.add('dragging');
+        });
+        magnifier.addEventListener('pointermove', event => {
+          if (magnifier.hasPointerCapture(event.pointerId)) updateMagnifier(event.clientX, event.clientY);
+        });
+        lightbox.addEventListener('pointermove', event => {
+          if (magnifier.hasPointerCapture(event.pointerId)) updateMagnifier(event.clientX, event.clientY);
+        });
+        magnifier.addEventListener('pointerup', event => {
+          if (magnifier.hasPointerCapture(event.pointerId)) magnifier.releasePointerCapture(event.pointerId);
+          magnifier.classList.remove('dragging');
+        });
+        enlargedImage.addEventListener('load', positionLensAtCenter);
+        if (enlargedImage.complete) positionLensAtCenter();
+        lightbox.addEventListener('click', event => {
+          if (event.target === lightbox) lightbox.remove();
+        });
+        document.addEventListener('keydown', event => {
+          if (event.key === 'Escape') lightbox.remove();
+        }, { once: true });
+      }
+
+      stage.addEventListener('click', event => {
+        const image = event.target.closest('img');
+        if (image) openImageLightbox(image);
+      });
+
+      document.getElementById('previous-sketch').addEventListener('click', () => {
+        currentSketch = (currentSketch + sketches.length - 1) % sketches.length;
+        renderSketch();
+      });
+      document.getElementById('next-sketch').addEventListener('click', () => {
+        currentSketch = (currentSketch + 1) % sketches.length;
+        renderSketch();
+      });
+      document.addEventListener('keydown', event => {
+        if (event.target.closest('.authorization-code')) return;
+        if (event.key === 'ArrowLeft') document.getElementById('previous-sketch').click();
+        if (event.key === 'ArrowRight') document.getElementById('next-sketch').click();
+      });
+
+      renderSketch();
+      renderGrids();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Drosera Survey</title>
+    <script src="auth.js"></script>
+    <style>
+      :root {
+        --bg: #060b08;
+        --panel: rgba(16, 24, 20, 0.92);
+        --panel-2: rgba(24, 34, 28, 0.92);
+        --line: rgba(185, 163, 114, 0.35);
+        --text: #f1e7cf;
+        --muted: #8e998e;
+        --accent: #c9a96d;
+        --accent-2: #7b8b63;
+        --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        font-family: "Georgia", "Times New Roman", serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(123, 139, 99, 0.18), transparent 22%),
+          linear-gradient(135deg, #040705 0%, #0b140f 45%, #050806 100%);
+        min-height: 100vh;
+        padding: 28px;
+      }
+
+      .page {
+        max-width: 1200px;
+        margin: 0 auto;
+        border: 1px solid var(--line);
+        background: linear-gradient(180deg, rgba(10, 16, 13, 0.96), rgba(8, 12, 10, 0.98));
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .hero {
+        padding: 40px 40px 24px;
+        border-bottom: 1px solid var(--line);
+        background: linear-gradient(90deg, rgba(255,255,255,0.03), transparent);
+      }
+
+      .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.4em;
+        color: var(--accent);
+        font-size: 0.78rem;
+        margin-bottom: 10px;
+      }
+
+      h1 {
+        font-size: clamp(2rem, 3.2vw, 3rem);
+        margin: 0 0 12px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+      }
+
+      .subtitle {
+        max-width: 760px;
+        line-height: 1.7;
+        color: var(--muted);
+        font-size: 1rem;
+      }
+
+      .content {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 20px;
+        padding: 24px 40px 40px;
+      }
+
+      .gallery,
+      .terminal-panel {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        backdrop-filter: blur(8px);
+      }
+
+      .gallery {
+        padding: 22px;
+      }
+
+      .section-title {
+        margin: 0 0 6px;
+        font-size: 1.1rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+
+      .section-copy {
+        margin: 0 0 18px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .artifacts {
+        display: grid;
+        gap: 14px;
+      }
+
+      .artifact {
+        position: relative;
+        display: block;
+        color: inherit;
+        text-decoration: none;
+        border: 1px solid rgba(185, 163, 114, 0.24);
+        background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+        padding: 16px 18px 16px 18px;
+        transition: transform 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 6px 16px rgba(0, 0, 0, 0.2);
+      }
+
+      .artifact::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 8px;
+        background: linear-gradient(90deg, rgba(201, 169, 109, 0.3), transparent);
+        border-bottom: 1px solid rgba(185, 163, 114, 0.2);
+      }
+
+      .artifact:hover {
+        transform: translateY(-2px);
+        border-color: rgba(185, 163, 114, 0.45);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 10px 20px rgba(0, 0, 0, 0.24);
+      }
+
+      .artifact.locked {
+        opacity: 0.5;
+        filter: grayscale(0.75);
+      }
+
+      .artifact.locked p {
+        display: none;
+      }
+
+      .artifact h3 {
+        margin: 0 0 8px;
+        font-size: 1rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--text);
+      }
+
+      .artifact p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.6;
+        font-size: 0.95rem;
+      }
+
+      .terminal-panel {
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .terminal-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--accent);
+        opacity: 0.75;
+      }
+
+      .dot:nth-child(2) { background: var(--accent-2); }
+      .dot:nth-child(3) { background: #8d5d4a; }
+
+      .terminal-window {
+        border: 1px solid rgba(185, 163, 114, 0.24);
+        background: rgba(4, 8, 6, 0.96);
+        color: #b9d4b3;
+        padding: 14px;
+        min-height: 260px;
+        font-family: "Consolas", "Courier New", monospace;
+        font-size: 0.95rem;
+        line-height: 1.55;
+        white-space: pre-wrap;
+      }
+
+      .terminal-input-row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .prompt {
+        color: var(--accent);
+        font-family: "Consolas", "Courier New", monospace;
+      }
+
+      input {
+        flex: 1;
+        border: 1px solid rgba(185, 163, 114, 0.24);
+        background: rgba(255,255,255,0.03);
+        color: var(--text);
+        padding: 10px 12px;
+        font-family: "Consolas", "Courier New", monospace;
+      }
+
+      button {
+        border: 1px solid rgba(185, 163, 114, 0.24);
+        background: rgba(185, 163, 114, 0.14);
+        color: var(--text);
+        padding: 10px 12px;
+        cursor: pointer;
+        font-family: inherit;
+      }
+
+      button:hover { background: rgba(185, 163, 114, 0.24); }
+
+      .hint {
+        color: var(--muted);
+        font-size: 0.92rem;
+        line-height: 1.6;
+      }
+
+      .wither-flash {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        display: grid;
+        place-items: center;
+        pointer-events: none;
+        background: rgba(2, 8, 5, 0.2);
+      }
+
+      .wither-flash canvas {
+        width: min(78vw, 760px);
+        height: min(78vh, 760px);
+        image-rendering: pixelated;
+        filter: drop-shadow(0 0 12px rgba(126, 255, 147, 0.8));
+        transform: scaleY(1.45);
+      }
+
+      .investigation-notice {
+        position: fixed;
+        inset: 0;
+        z-index: 25;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: rgba(8, 2, 2, 0.84);
+        color: #f0d7c8;
+        font-family: "Consolas", "Courier New", monospace;
+        text-align: center;
+        animation: notice-arrival 0.16s steps(2, end) both;
+      }
+
+      .investigation-notice-panel {
+        width: min(100%, 680px);
+        border: 1px solid rgba(223, 143, 118, 0.72);
+        padding: 30px 34px;
+        background: rgba(28, 7, 7, 0.96);
+        box-shadow: 0 0 45px rgba(223, 86, 64, 0.2), inset 0 0 0 1px rgba(223, 143, 118, 0.08);
+      }
+
+      .investigation-notice-main {
+        margin: 0;
+        color: #f4a58e;
+        font-size: clamp(0.9rem, 2vw, 1.15rem);
+        line-height: 1.8;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .investigation-notice-main strong,
+      .investigation-notice-final strong {
+        display: block;
+        margin-bottom: 18px;
+        color: #ffb29b;
+        font-size: 1.15em;
+        letter-spacing: 0.16em;
+      }
+
+      .investigation-notice-final {
+        display: none;
+        margin: 0;
+        color: #f4a58e;
+        font-size: clamp(1rem, 2.5vw, 1.35rem);
+        line-height: 1.8;
+        letter-spacing: 0.14em;
+      }
+
+      @keyframes notice-arrival {
+        0%, 25% { opacity: 0; transform: translateX(8px); }
+        26%, 100% { opacity: 1; transform: translateX(0); }
+      }
+
+      @media (max-width: 840px) {
+        .content { grid-template-columns: 1fr; }
+        body { padding: 12px; }
+        .hero, .content { padding-left: 18px; padding-right: 18px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <section class="hero">
+        <div class="eyebrow">Digital Restoration Archive</div>
+        <h1>The Drosera Survey</h1>
+        <p class="subtitle">
+          Maintained by the Gulf Coast Archival Initiative, this collection preserves the recovered records of ecologist Elias Whitlock's 1931 field expedition through the wetlands of northwest Florida. Recovered documents are catalogued as they are authenticated and restored. Certain records remain inaccessible pending verification.
+        </p>
+      </section>
+
+      <section class="content">
+        <div class="gallery">
+          <h2 class="section-title">Curated Findings</h2>
+          <p class="section-copy">
+            Recovered evidence from Whitlock's expedition. Documents become available only after their corresponding archive authorization has been verified.
+          </p>
+
+          <div class="artifacts" id="artifact-list">
+            <a class="artifact locked" href="plant-sketch.html" data-code="plant">
+              <h3>Plant Sketch I</h3>
+              <p>Botanical illustration documenting a healthy specimen of Drosera capillaris, accompanied by Whitlock's field annotations and collection notes.</p>
+            </a>
+            <a class="artifact locked" href="plant-sketch-ii.html" data-code="plantSketch2">
+              <h3>Plant Sketch II</h3>
+              <p>Comparative botany plates paired with six measured traits from the recovered wetland specimens.</p>
+            </a>
+            <a class="artifact locked" href="survey-map.html" data-code="map">
+              <h3>Survey Map I</h3>
+              <p>Partial survey map of the southern prairie transect.</p>
+            </a>
+            <a class="artifact locked" href="field-survey.html" data-code="fieldSurvey">
+              <h3>Field Survey I</h3>
+              <p>Initial field survey record from Ponce de Leon Springs.</p>
+            </a>
+            <a class="artifact locked" href="whitlocks-archive.html" data-code="whitlockArchive">
+              <h3>Whitlock's Archive</h3>
+              <p>Collected records from Elias Whitlock's field expedition.</p>
+            </a>
+            <a class="artifact locked" href="cemetery-correspondence.html" data-code="cemeteryCorrespondence" id="cemetery-correspondence">
+              <h3>Cemetery Correspondence</h3>
+              <p>Recovered correspondence concerning the buried authorization record.</p>
+            </a>
+            <a class="artifact locked" href="biological-record.html" data-code="biologicalRecord">
+              <h3>(placeholder name) Biological Record</h3>
+              <p>Biological records awaiting terminal authorization.</p>
+            </a>
+            <a class="artifact" href="field-journal.html" data-code="journal1">
+              <h3>Field Journal I</h3>
+              <p>A first-hand field record from the opening day of the survey. Taken by Elias Whitlock..</p>
+            </a>
+            <a class="artifact locked" href="field-journal-ii.html" data-code="journal2">
+              <h3>Field Journal II</h3>
+              <p>Illegible notes of Elias Whitlock. Dated April 23, 1931.</p>
+            </a>
+            <a class="artifact locked" href="audio-log.html" data-code="audio1">
+              <h3>Audio Log I</h3>
+              <p>Wax-cylinder field recording created after Whitlock ceased including certain observations in his written journals.</p>
+            </a>
+            <a class="artifact" href="observations.html" data-code="observations">
+              <h3>Observations</h3>
+              <p>Indexed catalogue of individual field observations recorded throughout the expedition.</p>
+            </a>
+            <a class="artifact locked" href="newspaper-clipping.html" data-code="newspaper1">
+              <h3>Newspaper Clipping I</h3>
+              <p>Newspaper clipping of The DeFuniak Herald.</p>
+            </a>
+            <a class="artifact locked" href="soil-analysis-report.html" data-code="soil">
+              <h3>Soil Analysis Report</h3>
+              <p>Laboratory analysis of recovered soil samples.</p>
+            </a>
+            <a class="artifact locked" href="photograph-i.html" data-code="photograph1">
+              <h3>Photograph I</h3>
+              <p>Recovered field photograph, spring 1931. Silver print, moderate edge damage.</p>
+            </a>
+            <a class="artifact locked" href="photograph-ii.html" data-code="photograph2">
+              <h3>Photograph II</h3>
+              <p>Recovered field photograph. Restoration incomplete.</p>
+            </a>
+            <a class="artifact locked" href="object-analysis.html" data-code="objectAnalysis">
+              <h3>Object Analysis</h3>
+              <p>Layered forensic reconstruction of an unlogged specimen recovered from the field bag.</p>
+            </a>
+          </div>
+        </div>
+
+        <aside class="terminal-panel">
+          <div class="terminal-header">
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+          </div>
+
+          <div class="terminal-window" id="terminal-output">
+[system] Museum terminal initialized.
+[system] Access to the archive is restricted.
+[system] Enter a command to unlock an exhibit.
+          </div>
+
+          <div class="terminal-input-row">
+            <span class="prompt">root@archive:~$</span>
+            <input id="terminal-input" type="text" placeholder="Enter passcode" />
+            <button id="submit-command">Run</button>
+          </div>
+
+          <p class="hint">
+            Certain exhibits respond to specific archive passcodes.
+          </p>
+        </aside>
+      </section>
+    </div>
+
+    <script>
+      const terminalOutput = document.getElementById('terminal-output');
+      const terminalInput = document.getElementById('terminal-input');
+      const submitButton = document.getElementById('submit-command');
+      const artifacts = Array.from(document.querySelectorAll('.artifact'));
+      function getUnlockedArtifacts() {
+        try {
+          return JSON.parse(museumAuth.getProgress('museum-archive-unlocked', '[]'));
+        } catch (error) {
+          return [];
+        }
+      }
+
+      function saveUnlockedArtifacts(codes) {
+        museumAuth.setProgress('museum-archive-unlocked', JSON.stringify(codes));
+      }
+
+      function applyStoredUnlockState() {
+        const unlocked = new Set(getUnlockedArtifacts());
+        artifacts.forEach(artifact => {
+          const code = artifact.dataset.code;
+          if (code && unlocked.has(code)) {
+            artifact.classList.remove('locked');
+          }
+        });
+      }
+
+      artifacts.forEach(artifact => {
+        artifact.addEventListener('click', event => {
+          if (artifact.classList.contains('locked')) {
+            event.preventDefault();
+            const title = artifact.querySelector('h3')?.textContent || 'This exhibit';
+            appendLine('[system] ' + title + ' remains locked until the proper passcode is entered.');
+          }
+        });
+      });
+
+      function unlockArtifact(code) {
+        const artifact = artifacts.find(item => item.dataset.code === code);
+        if (!artifact) return false;
+        if (!artifact.classList.contains('locked')) return false;
+        artifact.classList.remove('locked');
+
+        const unlocked = getUnlockedArtifacts();
+        if (!unlocked.includes(code)) {
+          unlocked.push(code);
+          saveUnlockedArtifacts(unlocked);
+        }
+        return true;
+      }
+
+      const commands = {
+        plant: { title: 'Plant Sketch I', response: '[access] Plant Sketch I unlocked.' },
+        botany: { title: 'Plant Sketch II', response: '[access] Plant Sketch II unlocked. Botanical Grids are now available.' },
+        map: { title: 'Survey Map I', response: '[access] Survey Map I unlocked.' },
+        journal1: { title: 'Field Journal I', response: '[access] Field Journal I unlocked. Archive reference: DS-J-001.' },
+        journal2: { title: 'Field Journal II', response: '[access] Field Journal II unlocked.' },
+        audio1: { title: 'Audio Log I', response: '[access] Audio Log I unlocked.' },
+        newspaper1: { title: 'Newspaper Clipping I', response: '[access] Newspaper Clipping I unlocked.' },
+        soil: { title: 'Soil Analysis Report', response: '[access] Soil Analysis Report unlocked.' },
+        biologicalRecord: { title: '(placeholder name) Biological Record', response: '[access] (placeholder name) Biological Record unlocked.' },
+        photograph1: { title: 'Photograph I', response: '[access] Photograph I unlocked.' },
+        objectAnalysis: { title: 'Object Analysis', response: '[access] Object Analysis unlocked.' },
+      };
+
+      function appendLine(text) {
+        terminalOutput.textContent += '\n' + text;
+        terminalOutput.scrollTop = terminalOutput.scrollHeight;
+      }
+
+      function flashArchiveSignal(imageSource) {
+        const overlay = document.createElement('div');
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+        const image = new Image();
+        const columns = 88;
+        const characters = '01アイウエオカキクケコサシスセソ';
+        const particles = [];
+
+        overlay.className = 'wither-flash';
+        overlay.appendChild(canvas);
+        document.body.appendChild(overlay);
+
+        image.onload = () => {
+          const ratio = image.height / image.width;
+          const rows = Math.ceil(columns * ratio * 0.52);
+          const sourceCanvas = document.createElement('canvas');
+          const sourceContext = sourceCanvas.getContext('2d', { willReadFrequently: true });
+          const cellWidth = image.width / columns;
+          const cellHeight = image.height / rows;
+          const source = {};
+
+          canvas.width = columns * 14;
+          canvas.height = rows * 22;
+          sourceCanvas.width = image.width;
+          sourceCanvas.height = image.height;
+          sourceContext.drawImage(image, 0, 0);
+          source.data = sourceContext.getImageData(0, 0, image.width, image.height).data;
+          context.font = '14px Consolas, monospace';
+          context.textAlign = 'center';
+          context.textBaseline = 'middle';
+
+          for (let row = 0; row < rows; row += 1) {
+            for (let column = 0; column < columns; column += 1) {
+              const sampleX = Math.min(image.width - 1, Math.floor((column + 0.5) * cellWidth));
+              const sampleY = Math.min(image.height - 1, Math.floor((row + 0.5) * cellHeight));
+              const pixelIndex = (sampleY * image.width + sampleX) * 4;
+              const alpha = source.data[pixelIndex + 3];
+              const brightness = (source.data[pixelIndex] + source.data[pixelIndex + 1] + source.data[pixelIndex + 2]) / 3;
+
+              if (alpha > 40 && brightness < 220) {
+                const character = characters[(row * columns + column) % characters.length];
+                particles.push({
+                  character,
+                  x: column * 14 + 7,
+                  y: row * 22 + 11,
+                  fallDistance: 160 + Math.random() * 280,
+                  fallSpeed: 0.8 + Math.random() * 0.5,
+                  sway: (Math.random() - 0.5) * 28,
+                  phase: Math.random() * Math.PI * 2,
+                  delay: Math.random() * 0.18,
+                  rotation: (Math.random() - 0.5) * 2.5,
+                });
+              }
+            }
+          }
+
+          const startedAt = performance.now();
+          let holdFrameRendered = false;
+          const render = now => {
+            const elapsed = now - startedAt;
+            const scatterProgress = Math.min(1, Math.max(0, (elapsed - 5000) / 3000));
+
+            if (elapsed < 5000 && holdFrameRendered) {
+              requestAnimationFrame(render);
+              return;
+            }
+
+            context.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(particle => {
+              const dripProgress = Math.min(1, Math.max(0, (scatterProgress - particle.delay) / (1 - particle.delay)));
+              const easedProgress = dripProgress * dripProgress;
+              const x = particle.x + Math.sin(particle.phase + dripProgress * 5) * particle.sway * dripProgress;
+              const y = particle.y + particle.fallDistance * easedProgress * particle.fallSpeed;
+              const opacity = 1 - dripProgress;
+
+              context.save();
+              context.globalAlpha = opacity;
+              context.fillStyle = '#7eff93';
+              context.translate(x, y);
+              context.rotate(particle.rotation * scatterProgress);
+              context.fillText(particle.character, 0, 0);
+              context.restore();
+            });
+            holdFrameRendered = true;
+
+            if (elapsed < 8000) {
+              requestAnimationFrame(render);
+            } else {
+              overlay.remove();
+              window.setTimeout(showInvestigationNotice, 1000);
+            }
+          };
+
+          requestAnimationFrame(render);
+        };
+
+        image.src = imageSource;
+      }
+
+      function showInvestigationNotice() {
+        const notice = document.createElement('div');
+        notice.className = 'investigation-notice';
+        notice.innerHTML = `
+          <div class="investigation-notice-panel">
+            <p class="investigation-notice-main">
+              <strong>Investigation Notice</strong>
+              You have continued beyond the limits of your authorization.<br /><br />
+              The material you are examining was withheld for a reason.<br /><br />
+              Further investigation is strongly discouraged.<br /><br />
+              Do not mistake the absence of a record for the absence of a consequence.
+            </p>
+            <p class="investigation-notice-final">
+              <strong>Notice Terminated</strong>
+              Next Record Available
+            </p>
+          </div>
+        `;
+        document.body.appendChild(notice);
+        let finalPhase = false;
+        let phaseTimer = window.setTimeout(() => {
+          finalPhase = true;
+          notice.querySelector('.investigation-notice-main').style.display = 'none';
+          notice.querySelector('.investigation-notice-final').style.display = 'block';
+          phaseTimer = window.setTimeout(() => notice.remove(), 5000);
+        }, 15000);
+        notice.addEventListener('click', () => {
+          window.clearTimeout(phaseTimer);
+          if (finalPhase) {
+            notice.remove();
+            return;
+          }
+          finalPhase = true;
+          notice.querySelector('.investigation-notice-main').style.display = 'none';
+          notice.querySelector('.investigation-notice-final').style.display = 'block';
+          phaseTimer = window.setTimeout(() => notice.remove(), 5000);
+        });
+      }
+
+      function handleCommand(rawInput) {
+        const input = rawInput.trim().toLowerCase();
+        if (!input) {
+          appendLine('[system] No command received.');
+          return;
+        }
+
+        appendLine('root@archive:~$ ' + rawInput);
+
+        if (input === 'help') {
+          appendLine('[system] Try entering a known archive passcode.');
+          return;
+        }
+
+        if (input === 'wither') {
+          const researcher = museumAuth.getUser();
+          if (researcher === 'connor') {
+            appendLine('[system] Wither signal received.');
+            flashArchiveSignal('Wither.png');
+          } else if (researcher === 'nova') {
+            appendLine('[system] Path signal received.');
+            flashArchiveSignal('Path.png');
+          } else {
+            appendLine('[error] This signal is not assigned to your research profile.');
+            return;
+          }
+
+          if (unlockArtifact('soil')) {
+            appendLine('[access] Soil Analysis Report unlocked.');
+          } else {
+            appendLine('[system] Soil Analysis Report is already available.');
+          }
+          return;
+        }
+
+        if (input === 'meadow') {
+          museumAuth.setProgress('museum-meadow-entered', 'true');
+          if (unlockArtifact('plant')) {
+            appendLine('[access] Plant Sketch I unlocked.');
+          } else {
+            appendLine('[system] Plant Sketch I is already available.');
+          }
+          return;
+        }
+
+        if (input === 'botany') {
+          if (unlockArtifact('plantSketch2')) {
+            appendLine('[access] Plant Sketch II unlocked. Botanical Grids are now available.');
+          } else {
+            appendLine('[system] Plant Sketch II is already available.');
+          }
+          return;
+        }
+
+        if (input === 'fieldstone') {
+          if (unlockArtifact('map')) {
+            appendLine('[access] Survey Map I unlocked.');
+          } else {
+            appendLine('[system] Survey Map I is already available.');
+          }
+          return;
+        }
+
+        if (input === 'rootline') {
+          if (unlockArtifact('fieldSurvey')) {
+            appendLine('[access] Field Survey I unlocked.');
+          } else {
+            appendLine('[system] Field Survey I is already available.');
+          }
+          return;
+        }
+
+        if (input === 'placeholder') {
+          if (unlockArtifact('whitlockArchive')) {
+            appendLine("[access] Whitlock's Archive unlocked.");
+          } else {
+            appendLine("[system] Whitlock's Archive is already available.");
+          }
+          return;
+        }
+
+        if (input === 'placeholder 2') {
+          if (unlockArtifact('biologicalRecord')) {
+            appendLine('[access] (placeholder name) Biological Record unlocked.');
+          } else {
+            appendLine('[system] (placeholder name) Biological Record is already available.');
+          }
+          return;
+        }
+
+        if (input === 'letter') {
+          if (unlockArtifact('journal2')) {
+            appendLine('[access] Field Journal II unlocked.');
+          } else {
+            appendLine('[system] Field Journal II is already available.');
+          }
+          return;
+        }
+
+        if (input === 'phonograph') {
+          if (unlockArtifact('audio1')) {
+            appendLine('[access] Audio Log I unlocked.');
+          } else {
+            appendLine('[system] Audio Log I is already available.');
+          }
+          return;
+        }
+
+        if (input === 'legal') {
+          if (unlockArtifact('newspaper1')) {
+            appendLine('[access] Newspaper Clipping I unlocked.');
+          } else {
+            appendLine('[system] Newspaper Clipping I is already available.');
+          }
+          return;
+        }
+
+        if (input === 'buried') {
+          if (unlockArtifact('cemeteryCorrespondence')) {
+            appendLine('[access] Cemetery Correspondence unlocked.');
+          } else {
+            appendLine('[system] Cemetery Correspondence is already available.');
+          }
+          return;
+        }
+
+        if (input === 'trees') {
+          if (unlockArtifact('photograph1')) {
+            appendLine('[access] Photograph I unlocked.');
+          } else {
+            appendLine('[system] Photograph I is already available.');
+          }
+          return;
+        }
+
+        if (input === 'object-origin') {
+          if (unlockArtifact('objectAnalysis')) {
+            appendLine('[access] Object Analysis unlocked.');
+          } else {
+            appendLine('[system] Object Analysis is already available.');
+          }
+          return;
+        }
+
+        if (input === 'unlock all') {
+          let unlocked = 0;
+          Object.keys(commands).forEach(code => {
+            if (unlockArtifact(code)) unlocked += 1;
+          });
+          appendLine('[system] ' + unlocked + ' exhibits unlocked.');
+          return;
+        }
+
+        const match = input.match(/^unlock\s+([a-z0-9]+)$/);
+        if (!match) {
+          appendLine('[error] Command not recognized.');
+          return;
+        }
+
+        const code = match[1];
+        const command = commands[code];
+        if (!command) {
+          appendLine('[error] Unknown exhibit identifier.');
+          return;
+        }
+
+        if (unlockArtifact(code)) {
+          appendLine(command.response);
+        } else {
+          appendLine('[system] ' + command.title + ' is already available.');
+        }
+      }
+
+      applyStoredUnlockState();
+      window.addEventListener('museum-login', applyStoredUnlockState);
+
+      submitButton.addEventListener('click', () => {
+        handleCommand(terminalInput.value);
+        terminalInput.value = '';
+      });
+
+      terminalInput.addEventListener('keydown', event => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          handleCommand(terminalInput.value);
+          terminalInput.value = '';
+        }
+      });
+    </script>
+  </body>
+</html>

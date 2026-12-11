@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>(placeholder name) Biological Record</title>
+    <script src="auth.js"></script>
+    <style>
+      :root {
+        --core-green: #7eff93;
+        --core-white: #f2f7ef;
+        --core-shadow: rgba(46, 255, 105, 0.22);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        display: grid;
+        min-height: 100vh;
+        margin: 0;
+        place-items: center;
+        background:
+          radial-gradient(circle at center, rgba(25, 80, 39, 0.18), transparent 42%),
+          repeating-linear-gradient(0deg, rgba(126, 255, 147, 0.035) 0, rgba(126, 255, 147, 0.035) 1px, transparent 1px, transparent 5px),
+          #020604;
+        color: var(--core-green);
+        font-family: Consolas, "Courier New", monospace;
+      }
+
+      .lock-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 116px);
+        gap: clamp(24px, 7vw, 80px);
+        align-items: start;
+      }
+
+      .lock-core {
+        display: grid;
+        justify-items: center;
+        min-height: 142px;
+        border: 0;
+        padding: 0;
+        background: transparent;
+        color: var(--core-green);
+        cursor: pointer;
+        font: inherit;
+      }
+
+      .lock-glyph {
+        position: relative;
+        width: 58px;
+        height: 52px;
+        margin-top: 22px;
+        border: 2px solid currentColor;
+        box-shadow: 0 0 18px var(--core-shadow), inset 0 0 14px rgba(126, 255, 147, 0.1);
+      }
+
+      .lock-glyph::before {
+        position: absolute;
+        top: -29px;
+        left: 12px;
+        width: 28px;
+        height: 30px;
+        border: 2px solid currentColor;
+        border-bottom: 0;
+        content: "";
+      }
+
+      .lock-glyph::after {
+        position: absolute;
+        top: 18px;
+        left: 26px;
+        width: 4px;
+        height: 14px;
+        background: currentColor;
+        box-shadow: 0 0 8px currentColor;
+        content: "";
+      }
+
+      .lock-core.unlocked {
+        color: var(--core-white);
+      }
+
+      .lock-core.unlocked .lock-glyph {
+        box-shadow: 0 0 18px rgba(242, 247, 239, 0.28), inset 0 0 14px rgba(242, 247, 239, 0.1);
+      }
+
+      .lock-core.unlocked .lock-glyph::before {
+        left: 20px;
+        transform: rotate(34deg);
+        transform-origin: bottom left;
+      }
+
+      .home-link {
+        position: fixed;
+        right: 24px;
+        bottom: 20px;
+        color: #829887;
+        font-size: 0.68rem;
+        letter-spacing: 0.12em;
+        text-decoration: none;
+        text-transform: uppercase;
+      }
+
+      .home-link:hover,
+      .home-link:focus-visible {
+        color: var(--core-white);
+        outline: none;
+      }
+
+      .success-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        display: none;
+        place-items: center;
+        overflow: hidden;
+        background: transparent;
+      }
+
+      body.success .success-screen { display: grid; }
+      body.dna-complete .success-screen { display: grid; }
+
+      .success-word {
+        color: var(--core-green);
+        font-family: Consolas, "Courier New", monospace;
+        font-size: clamp(2.6rem, 11vw, 8rem);
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        line-height: 1;
+        image-rendering: pixelated;
+        text-shadow: 0 0 12px var(--core-green), 4px 0 0 rgba(126, 255, 147, 0.28);
+        animation: success-flicker 180ms steps(2, end) infinite alternate;
+      }
+
+      .success-terminal {
+        position: absolute;
+        right: auto;
+        bottom: 24px;
+        left: 24px;
+        width: min(900px, calc(100vw - 48px));
+        margin: 0;
+        color: var(--core-green);
+        font: 700 clamp(1.2rem, 3vw, 2.2rem)/1.35 Consolas, "Courier New", monospace;
+        letter-spacing: 0.08em;
+        opacity: 0;
+        text-align: left;
+        text-shadow: 2px 0 rgba(242, 247, 239, 0.45), -2px 0 rgba(126, 255, 147, 0.6), 0 0 10px var(--core-green);
+        white-space: pre-wrap;
+        animation: fragment-glitch 140ms steps(2, end) infinite alternate;
+      }
+
+      body.dna-complete .success-terminal { opacity: 1; }
+      body.dna-complete .success-word { opacity: 0; animation: none; }
+      body.dna-complete.success .success-terminal { opacity: 0; }
+      body.dna-complete.success .success-word { opacity: 1; animation: success-flicker 180ms steps(2, end) infinite alternate; }
+
+      @keyframes success-flicker {
+        from { opacity: 0.72; transform: translate(2px, -1px); }
+        to { opacity: 1; transform: translate(-2px, 1px); }
+      }
+
+      @keyframes fragment-glitch {
+        from { clip-path: inset(0 0 0 0); transform: skewX(-1deg); }
+        45% { clip-path: inset(0 7% 0 0); transform: translateX(2px) skewX(2deg); }
+        to { clip-path: inset(0 0 0 5%); transform: translateX(-1px) skewX(-2deg); }
+      }
+
+      .lock-label {
+        min-height: 1.4em;
+        margin-top: 24px;
+        color: var(--core-white);
+        font-size: 0.76rem;
+        letter-spacing: 0.12em;
+        line-height: 1.4;
+        text-align: center;
+        text-transform: uppercase;
+      }
+
+      @media (max-width: 520px) {
+        .lock-grid {
+          grid-template-columns: repeat(3, 76px);
+          gap: 12px;
+        }
+
+        .lock-glyph {
+          transform: scale(0.82);
+        }
+
+        .lock-label {
+          font-size: 0.62rem;
+          letter-spacing: 0.06em;
+        }
+      }
+
+      body.record-open {
+        display: block;
+        padding: 28px;
+        background:
+          radial-gradient(circle at 20% 0%, rgba(126, 255, 147, 0.1), transparent 32%),
+          linear-gradient(135deg, #020604 0%, #07130a 55%, #020604 100%);
+      }
+
+      .loading-screen,
+      .record-page {
+        display: none;
+      }
+
+      body.loading .lock-grid,
+      body.loading .record-page,
+      body.record-open .lock-grid,
+      body.record-open .loading-screen,
+      body.record-open .home-link {
+        display: none;
+      }
+
+      body.loading .loading-screen,
+      body.record-open .record-page {
+        display: grid;
+      }
+
+      .dna-page {
+        display: none;
+      }
+
+      body.dna-open {
+        display: block;
+        min-height: 100vh;
+        padding: 28px;
+        background:
+          radial-gradient(circle at 80% 0%, rgba(126, 255, 147, 0.1), transparent 32%),
+          linear-gradient(135deg, #020604 0%, #07130a 55%, #020604 100%);
+      }
+
+      body.dna-open .lock-grid,
+      body.dna-open .record-page,
+      body.dna-open .loading-screen,
+      body.dna-open .home-link {
+        display: none;
+      }
+
+      body.dna-open .dna-page { display: grid; }
+
+      body.loading .home-link { display: none; }
+
+      .dna-page {
+        grid-template-columns: minmax(0, 0.8fr) minmax(420px, 1.2fr);
+        gap: 20px;
+        width: min(1200px, 100%);
+        margin: 0 auto;
+        align-items: start;
+      }
+
+      .dna-header,
+      .evidence-panel,
+      .gel-panel,
+      .dna-profile {
+        border: 1px solid rgba(126, 255, 147, 0.22);
+        background: rgba(4, 12, 7, 0.88);
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3), inset 0 0 0 1px rgba(126, 255, 147, 0.04);
+      }
+
+      .dna-header {
+        grid-column: 1 / -1;
+        padding: 24px;
+      }
+
+      .dna-kicker {
+        margin: 0 0 8px;
+        color: var(--core-green);
+        font-size: 0.68rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      .dna-header h1,
+      .gel-panel h2,
+      .dna-profile h2 {
+        margin: 0 0 10px;
+        color: var(--core-white);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(1.4rem, 3vw, 2.2rem);
+        font-weight: normal;
+        letter-spacing: 0.04em;
+      }
+
+      .dna-header p,
+      .gel-instruction,
+      .profile-copy {
+        margin: 0;
+        color: #b9d4b3;
+        font-family: Georgia, "Times New Roman", serif;
+        line-height: 1.65;
+      }
+
+      .evidence-panel,
+      .gel-panel,
+      .dna-profile {
+        padding: 20px;
+      }
+
+      .evidence-panel h2 {
+        margin: 0 0 16px;
+        color: var(--core-green);
+        font-size: 0.8rem;
+        font-weight: normal;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .sample-list {
+        display: grid;
+        gap: 10px;
+      }
+
+      .sample-card {
+        border-left: 2px solid rgba(126, 255, 147, 0.46);
+        padding: 12px 14px;
+        background: rgba(126, 255, 147, 0.04);
+      }
+
+      .sample-card strong {
+        display: block;
+        margin-bottom: 5px;
+        color: var(--core-white);
+        font-size: 0.76rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .sample-card span {
+        color: #829887;
+        font-size: 0.72rem;
+        line-height: 1.5;
+      }
+
+      .dna-profile {
+        grid-column: 1 / -1;
+      }
+
+      .gel-panel {
+        grid-column: 1 / -1;
+      }
+
+      .profile-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 7px;
+        margin-top: 16px;
+      }
+
+      .profile-marker {
+        height: 34px;
+        border: 1px solid rgba(126, 255, 147, 0.2);
+        padding-top: 9px;
+        background: repeating-linear-gradient(90deg, rgba(126, 255, 147, 0.1) 0, rgba(126, 255, 147, 0.1) 2px, transparent 2px, transparent 8px);
+        color: #829887;
+        font-size: 0.62rem;
+        text-align: center;
+      }
+
+      .gel-instruction { margin-bottom: 16px; }
+
+      .gel-board {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(58px, 1fr));
+        gap: 8px;
+        min-height: 360px;
+        padding: 42px 12px 16px;
+        border: 1px solid rgba(126, 255, 147, 0.35);
+        background:
+          repeating-linear-gradient(0deg, rgba(126, 255, 147, 0.045) 0, rgba(126, 255, 147, 0.045) 1px, transparent 1px, transparent 30px),
+          rgba(2, 10, 5, 0.9);
+        overflow: hidden;
+      }
+
+      .gel-lane {
+        position: relative;
+        min-height: 300px;
+        border-left: 1px solid rgba(126, 255, 147, 0.16);
+        border-right: 1px solid rgba(126, 255, 147, 0.16);
+      }
+
+      .gel-lane h3 {
+        position: absolute;
+        top: -30px;
+        width: 100%;
+        margin: 0;
+        color: var(--core-green);
+        font-size: 0.6rem;
+        font-weight: normal;
+        letter-spacing: 0.09em;
+        text-align: center;
+        text-transform: uppercase;
+      }
+
+      .gel-band {
+        position: absolute;
+        left: 14%;
+        width: 72%;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--core-green);
+        box-shadow: 0 0 9px var(--core-green);
+      }
+
+      .gel-band.draggable {
+        cursor: ns-resize;
+        touch-action: none;
+      }
+
+      .gel-band.draggable:hover,
+      .gel-band.dragging {
+        background: var(--core-white);
+        box-shadow: 0 0 14px var(--core-white);
+      }
+
+      .gel-band.selectable { cursor: pointer; }
+
+      .gel-band.selected {
+        height: 9px;
+        background: var(--core-white);
+        box-shadow: 0 0 16px var(--core-white);
+      }
+
+      .acetate-overlay {
+        position: absolute;
+        inset: 42px 12px 16px;
+        z-index: 3;
+        border: 1px solid rgba(242, 247, 239, 0.2);
+        background: repeating-linear-gradient(0deg, transparent 0, transparent 59px, rgba(242, 247, 239, 0.13) 60px, transparent 61px);
+        pointer-events: none;
+        mix-blend-mode: screen;
+      }
+
+      .acetate-overlay::after {
+        position: absolute;
+        right: 8px;
+        bottom: 8px;
+        color: rgba(242, 247, 239, 0.5);
+        content: "ACETATE ALIGNMENT SHEET";
+        font-size: 0.55rem;
+        letter-spacing: 0.12em;
+        transform: rotate(-90deg) translateX(100%);
+        transform-origin: right bottom;
+      }
+
+      .gel-submit {
+        margin-top: 16px;
+      }
+
+      .dna-status {
+        min-height: 1.5em;
+        margin: 14px 0 0;
+        color: var(--core-green);
+        font-size: 0.72rem;
+        line-height: 1.5;
+      }
+
+      .next-test {
+        display: none;
+        grid-column: 1 / -1;
+        border: 1px solid rgba(126, 255, 147, 0.35);
+        padding: 20px;
+        background: rgba(126, 255, 147, 0.06);
+      }
+
+      .next-test.revealed { display: block; }
+
+      .next-test h2 {
+        margin: 0 0 8px;
+        color: var(--core-white);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.35rem;
+        font-weight: normal;
+      }
+
+      .next-test p {
+        max-width: 760px;
+        margin: 0;
+        color: #b9d4b3;
+        font-family: Georgia, "Times New Roman", serif;
+        line-height: 1.6;
+      }
+
+      .sequence-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      .sequence-site {
+        border-top: 1px solid rgba(126, 255, 147, 0.24);
+        padding-top: 10px;
+      }
+
+      .sequence-site strong {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--core-green);
+        font-size: 0.62rem;
+        font-weight: normal;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .reference-source {
+        display: inline-block;
+        margin-top: 12px;
+        border-bottom: 1px solid rgba(126, 255, 147, 0.4);
+        color: var(--core-green);
+        font-size: 0.68rem;
+        letter-spacing: 0.08em;
+        text-decoration: none;
+        text-transform: uppercase;
+      }
+
+      .reference-source:hover,
+      .reference-source:focus-visible {
+        border-color: var(--core-white);
+        color: var(--core-white);
+        outline: none;
+      }
+
+      .base-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+
+      .base-option {
+        min-width: 32px;
+        border: 1px solid rgba(126, 255, 147, 0.24);
+        padding: 7px 9px;
+        background: rgba(126, 255, 147, 0.04);
+        color: #b9d4b3;
+        cursor: pointer;
+        font: 0.68rem Consolas, "Courier New", monospace;
+      }
+
+      .base-option:hover,
+      .base-option.selected {
+        border-color: var(--core-green);
+        background: rgba(126, 255, 147, 0.16);
+        color: var(--core-white);
+      }
+
+      .sequence-submit { margin-top: 16px; }
+
+      @media (max-width: 620px) {
+        .sequence-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+
+      @media (max-width: 820px) {
+        body.dna-open { padding: 14px; }
+        .dna-page { grid-template-columns: 1fr; }
+        .dna-header, .dna-profile { grid-column: auto; }
+      }
+
+      @media (max-width: 520px) {
+        .dna-page { width: 100%; }
+        .dna-header, .evidence-panel, .gel-panel, .dna-profile { padding: 16px; }
+        .gel-board { grid-template-columns: repeat(5, minmax(46px, 1fr)); padding-left: 5px; padding-right: 5px; }
+        .gel-band { left: 8%; width: 84%; }
+      }
+
+      .loading-screen {
+        width: min(520px, calc(100vw - 40px));
+        gap: 22px;
+        place-items: center;
+        color: var(--core-green);
+      }
+
+      .matrix-rain {
+        width: 100%;
+        height: 170px;
+        overflow: hidden;
+        border: 1px solid rgba(126, 255, 147, 0.35);
+        padding: 14px;
+        background: rgba(0, 8, 3, 0.86);
+        box-shadow: 0 0 32px rgba(46, 255, 105, 0.12), inset 0 0 22px rgba(46, 255, 105, 0.08);
+        color: rgba(126, 255, 147, 0.78);
+        font-size: 0.72rem;
+        line-height: 1.35;
+        white-space: pre-wrap;
+      }
+
+      .loading-label {
+        margin: 0;
+        font-size: 0.74rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      .progress-track {
+        width: 100%;
+        height: 8px;
+        border: 1px solid rgba(126, 255, 147, 0.5);
+        padding: 1px;
+      }
+
+      .progress-bar {
+        width: 0;
+        height: 100%;
+        background: var(--core-green);
+        box-shadow: 0 0 12px var(--core-green);
+        transition: width 120ms linear;
+      }
+
+      .record-page {
+        grid-template-columns: minmax(0, 1fr);
+        width: min(1180px, 100%);
+        margin: 0 auto;
+        align-items: start;
+      }
+
+      .record-reference,
+      .record-game {
+        border: 1px solid rgba(126, 255, 147, 0.22);
+        background: rgba(4, 12, 7, 0.88);
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3), inset 0 0 0 1px rgba(126, 255, 147, 0.04);
+      }
+
+      .record-column {
+        display: grid;
+        gap: 18px;
+      }
+
+      .record-reference,
+      .record-game {
+        padding: 22px;
+      }
+
+      .record-kicker,
+      .record-game-kicker {
+        margin: 0 0 8px;
+        color: var(--core-green);
+        font-size: 0.68rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      .record-reference h1,
+      .record-game h2 {
+        margin: 0 0 16px;
+        color: var(--core-white);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(1.35rem, 3vw, 2rem);
+        font-weight: normal;
+        letter-spacing: 0.04em;
+      }
+
+      .record-intro {
+        margin: 0 0 20px;
+        color: #b9d4b3;
+        font-family: Georgia, "Times New Roman", serif;
+        line-height: 1.7;
+      }
+
+      .record-meta {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin: 0 0 20px;
+        color: #a4bba0;
+        font-size: 0.75rem;
+        line-height: 1.5;
+      }
+
+      .record-meta strong {
+        display: block;
+        color: var(--core-green);
+        font-size: 0.62rem;
+        font-weight: normal;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .record-reference details {
+        border-top: 1px solid rgba(126, 255, 147, 0.18);
+        padding-top: 14px;
+      }
+
+      .record-reference summary {
+        color: var(--core-green);
+        cursor: pointer;
+        font-size: 0.72rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .record-copy {
+        color: #b9d4b3;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 0.92rem;
+        line-height: 1.65;
+      }
+
+      .record-copy h3 {
+        margin: 22px 0 8px;
+        color: var(--core-white);
+        font-size: 0.88rem;
+        font-weight: normal;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .tooth-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.76rem;
+      }
+
+      .tooth-table th,
+      .tooth-table td {
+        padding: 7px 6px;
+        border-bottom: 1px solid rgba(126, 255, 147, 0.12);
+        text-align: left;
+        vertical-align: top;
+      }
+
+      .tooth-table th {
+        color: var(--core-green);
+        font-weight: normal;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .tooth-table td:first-child {
+        width: 54px;
+        color: var(--core-white);
+        font-family: Consolas, "Courier New", monospace;
+      }
+
+      .game-prompt {
+        min-height: 3em;
+        margin: 0 0 16px;
+        color: #d7e8d2;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1rem;
+        line-height: 1.55;
+      }
+
+      .matrix-stage {
+        display: grid;
+        gap: 16px;
+      }
+
+      .matrix-instruction {
+        margin: 0;
+        color: #d7e8d2;
+        font-family: Georgia, "Times New Roman", serif;
+        line-height: 1.55;
+      }
+
+      .matrix-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px 14px;
+        color: #829887;
+        font-size: 0.68rem;
+        letter-spacing: 0.08em;
+        line-height: 1.5;
+        text-transform: uppercase;
+      }
+
+      .matrix-legend strong { color: var(--core-green); }
+
+      .dental-matrix {
+        display: grid;
+        grid-template-columns: repeat(16, minmax(32px, 1fr));
+        gap: 5px;
+        padding: 12px;
+        border: 1px solid rgba(126, 255, 147, 0.2);
+        background: rgba(0, 8, 3, 0.78);
+      }
+
+      .matrix-row-label {
+        grid-column: 1 / -1;
+        margin-top: 4px;
+        color: #829887;
+        font-size: 0.62rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .matrix-cell {
+        min-height: 52px;
+        border: 1px solid rgba(126, 255, 147, 0.22);
+        padding: 5px 2px;
+        background: rgba(126, 255, 147, 0.035);
+        color: #b9d4b3;
+        cursor: pointer;
+        font: 0.62rem Consolas, "Courier New", monospace;
+        line-height: 1.35;
+      }
+
+      .matrix-cell:hover,
+      .matrix-cell:focus-visible,
+      .matrix-cell.selected {
+        border-color: var(--core-green);
+        background: rgba(126, 255, 147, 0.16);
+        color: var(--core-white);
+        outline: none;
+      }
+
+      .matrix-cell.selected { box-shadow: inset 0 0 0 1px var(--core-green); }
+
+      .matrix-tooth {
+        display: block;
+        color: var(--core-green);
+        font-size: 0.58rem;
+      }
+
+      .matrix-code { display: block; margin-top: 3px; }
+
+      .tooth-choice {
+        border: 1px solid rgba(126, 255, 147, 0.25);
+        padding: 8px 2px;
+        background: rgba(126, 255, 147, 0.04);
+        color: #b9d4b3;
+        cursor: pointer;
+        font: 0.72rem Consolas, "Courier New", monospace;
+      }
+
+      .tooth-choice:hover,
+      .tooth-choice:focus-visible {
+        border-color: var(--core-green);
+        background: rgba(126, 255, 147, 0.14);
+        color: var(--core-white);
+        outline: none;
+      }
+
+      .game-status {
+        min-height: 1.5em;
+        margin: 16px 0 0;
+        color: var(--core-green);
+        font-size: 0.74rem;
+        line-height: 1.5;
+      }
+
+      .game-button {
+        border: 1px solid rgba(126, 255, 147, 0.3);
+        padding: 8px 11px;
+        background: rgba(126, 255, 147, 0.06);
+        color: #b9d4b3;
+        cursor: pointer;
+        font: 0.68rem Consolas, "Courier New", monospace;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .game-button:hover,
+      .game-button:focus-visible {
+        border-color: var(--core-green);
+        background: rgba(126, 255, 147, 0.15);
+        color: var(--core-white);
+        outline: none;
+      }
+
+      .game-progress {
+        margin: 0 0 18px;
+        color: #829887;
+        font-size: 0.68rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      @media (max-width: 820px) {
+        body.record-open { padding: 14px; }
+        .record-page { grid-template-columns: 1fr; }
+      }
+
+      @media (max-width: 520px) {
+        .record-reference, .record-game { padding: 16px; }
+        .dental-matrix { grid-template-columns: repeat(8, minmax(32px, 1fr)); }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="lock-grid" aria-label="Biological record access cores">
+      <button class="lock-core unlocked" id="dental-lock" type="button">
+        <div class="lock-glyph" aria-label="Unlocked"></div>
+        <div class="lock-label">Dental Records</div>
+      </button>
+      <div class="lock-core" id="dna-core">
+        <div class="lock-glyph" aria-label="Locked"></div>
+        <div class="lock-label" aria-hidden="true"></div>
+      </div>
+      <button class="lock-core" id="botanical-lock" type="button">
+        <div class="lock-glyph" aria-label="Locked"></div>
+        <div class="lock-label" aria-hidden="true"></div>
+      </button>
+    </main>
+
+    <a class="home-link" href="index.html">Return to Archive Homepage</a>
+
+    <section class="loading-screen" aria-live="polite" aria-label="Dental record loading">
+      <pre class="matrix-rain" id="matrix-rain"></pre>
+      <p class="loading-label">Decrypting biological record</p>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+    </section>
+
+    <main class="record-page" aria-label="Forensic dental record">
+      <div class="record-column">
+        <section class="record-reference">
+          <p class="record-kicker">Biological record // reference document</p>
+          <h1>(placeholder name) Dental Examination Record</h1>
+          <p class="record-intro">Use the written examination below to identify the dental features requested by the terminal.</p>
+          <div class="record-meta">
+            <div><strong>Age</strong>32</div>
+            <div><strong>Sex</strong>Male</div>
+            <div><strong>Occupation</strong>Ecological Surveyor</div>
+            <div><strong>Examining Physician</strong>Dr. A. R. Mercer</div>
+            <div><strong>Date</strong>March 17, 1931</div>
+            <div><strong>Record No.</strong>MO-31-184</div>
+          </div>
+            <p class="record-intro"><strong>Reason for Examination:</strong> General medical and dental survey prior to extended field expedition.</p>
+          <details open>
+            <summary>Open written dental examination</summary>
+            <div class="record-copy">
+              <h3>Dental Examination</h3>
+              <table class="tooth-table">
+                <thead><tr><th>Tooth</th><th>Condition</th><th>Treatment / notes</th></tr></thead>
+                <tbody>
+                  <tr><td>#1</td><td>Missing</td><td>Extraction - prior to present examination</td></tr>
+                  <tr><td>#2</td><td>Sound</td><td>-</td></tr>
+                  <tr><td>#3</td><td>Amalgam filling</td><td>Occlusal surface</td></tr>
+                  <tr><td>#4</td><td>Sound</td><td>-</td></tr>
+                  <tr><td>#5</td><td>Sound</td><td>-</td></tr>
+                  <tr><td>#6</td><td>Sound</td><td>Slight enamel wear</td></tr>
+                  <tr><td>#7</td><td>Sound</td><td>-</td></tr>
+                  <tr><td>#8</td><td>Sound</td><td>Small chip, incisal edge</td></tr>
+                  <tr><td>#9</td><td>Sound</td><td>-</td></tr>
+                  <tr><td>#10</td><td>Sound</td><td>-</td></tr>
+                  <tr><td>#11</td><td>Gold filling</td><td>Occlusal</td></tr>
+                  <tr><td>#12</td><td>Sound</td><td>-</td></tr>
+                  <tr><td>#13</td><td>Sound</td><td>-</td></tr>
+                  <tr><td>#14</td><td>Amalgam filling</td><td>Large occlusal restoration</td></tr>
+                  <tr><td>#15</td><td>Sound</td><td>-</td></tr>
+                  <tr><td>#16</td><td>Sound</td><td>-</td></tr>
+                  <tr><td>#17</td><td>Sound</td><td>-</td></tr>
+                  <tr><td>#18</td><td>Sound</td><td>-</td></tr>
+                  <tr><td>#19</td><td>Amalgam filling</td><td>Occlusal</td></tr>
+                  <tr><td>#20</td><td>Sound</td><td>-</td></tr>
+                  <tr><td>#21</td><td>Sound</td><td>-</td></tr>
+                  <tr><td>#22</td><td>Sound</td><td>-</td></tr>
+                  <tr><td>#23</td><td>Sound</td><td>-</td></tr>
+                  <tr><td>#24</td><td>Extracted</td><td>Extraction - October 1928</td></tr>
+                  <tr><td>#25</td><td>Sound</td><td>-</td></tr>
+                  <tr><td>#26</td><td>Sound</td><td>-</td></tr>
+                  <tr><td>#27</td><td>Missing</td><td>Extraction - 1930</td></tr>
+                  <tr><td>#28</td><td>Gold filling</td><td>Occlusal</td></tr>
+                  <tr><td>#29</td><td>Sound</td><td>-</td></tr>
+                  <tr><td>#30</td><td>Amalgam filling</td><td>Occlusal</td></tr>
+                  <tr><td>#31</td><td>Sound</td><td>-</td></tr>
+                  <tr><td>#32</td><td>Missing</td><td>Extraction - 1929</td></tr>
+                </tbody>
+              </table>
+              <h3>Additional Observations</h3>
+              <p><strong>General condition:</strong> Good. <strong>Occlusion:</strong> Normal. <strong>Dentition:</strong> Permanent.</p>
+              <p><strong>Evidence of previous injury:</strong> Small healed fracture to incisal edge of #8.</p>
+              <p><strong>Notable identification features:</strong> The forensic matrix shows departures at #4, #16, #18, #27, and #31. #27 is listed as extracted in 1930, although the forensic matrix shows the tooth present.</p>
+              <p><strong>Examiner's remarks:</strong> Patient reports no recent dental treatment. Previous extraction records supplied by patient appear consistent with examination, except for the reported extraction of #27; the tooth is present in the forensic record.</p>
+              <p><strong>Signed:</strong> <em>A. R. Mercer, M.D.</em></p>
+            </div>
+          </details>
+        </section>
+
+        <section class="record-game" aria-labelledby="game-title">
+          <p class="record-game-kicker">Terminal reference exercise</p>
+          <h2 id="game-title">Reconcile the Dental Matrix</h2>
+          <p class="game-progress" id="game-progress">Single matrix pass</p>
+          <div class="matrix-stage" id="matrix-stage">
+            <p class="matrix-instruction" id="matrix-instruction">The coded dental map is arranged in Universal numbering order. Compare it with the written examination, then select the five cells marked as departures.</p>
+            <div class="matrix-legend" aria-label="Dental matrix code key">
+              <span><strong>OK</strong> sound</span>
+              <span><strong>AM</strong> amalgam</span>
+              <span><strong>AU</strong> gold</span>
+              <span><strong>MI</strong> missing</span>
+              <span><strong>EX</strong> extracted</span>
+              <span><strong>CH</strong> chipped</span>
+              <span><strong>PR</strong> present / record conflict</span>
+            </div>
+            <div class="dental-matrix" id="dental-matrix" aria-label="Coded dental map"></div>
+            <button class="game-button" id="matrix-submit" type="button">Verify selected cells</button>
+          </div>
+          <p class="game-status" id="game-status" aria-live="polite"></p>
+        </section>
+      </div>
+    </main>
+
+    <main class="dna-page" aria-label="DNA comparison record">
+      <header class="dna-header">
+        <p class="dna-kicker">Biological record // identity comparison</p>
+        <h1>Burial DNA Comparison</h1>
+        <p>Which sample actually belongs to the person buried here? Complete the requested band placements and identify the matching profile.</p>
+      </header>
+
+      <section class="evidence-panel" aria-labelledby="evidence-title">
+        <h2 id="evidence-title">Evidence register</h2>
+        <div class="sample-list">
+          <div class="sample-card"><strong>Reference sample</strong><span>Buccal sample from the missing person's surviving relative. Expected familial profile.</span></div>
+          <div class="sample-card"><strong>Grave sample</strong><span>Recovered from the burial site. Bands are movable for comparison.</span></div>
+          <div class="sample-card"><strong>Contaminant / Control A</strong><span>Field-handler control. Included to identify environmental contamination.</span></div>
+          <div class="sample-card"><strong>Contaminant / Control B</strong><span>Laboratory control. Included to identify processing artifacts.</span></div>
+        </div>
+      </section>
+
+      <section class="dna-profile" aria-labelledby="profile-title">
+        <h2 id="profile-title">Simplified DNA profile</h2>
+        <p class="profile-copy">Target positions: 118 bp, 204 bp, 287 bp, 391 bp, and 462 bp.</p>
+        <div class="profile-grid" aria-label="Simplified fragment positions">
+          <div class="profile-marker">118 bp</div>
+          <div class="profile-marker">204 bp</div>
+          <div class="profile-marker">287 bp</div>
+          <div class="profile-marker">391 bp</div>
+          <div class="profile-marker">462 bp</div>
+        </div>
+      </section>
+
+      <section class="gel-panel" aria-labelledby="gel-title">
+        <h2 id="gel-title">Gel electrophoresis // physical gel sheet</h2>
+        <p class="gel-instruction" id="gel-instruction">Select Control A bands at 72 and 258. Select Control B bands at 144 and 246. Then verify.</p>
+        <div class="gel-board" id="gel-board" aria-label="Interactive gel electrophoresis diagram">
+          <div class="gel-lane">
+            <h3>Ladder</h3>
+            <span class="gel-band" style="top: 26px"></span>
+            <span class="gel-band" style="top: 82px"></span>
+            <span class="gel-band" style="top: 138px"></span>
+            <span class="gel-band" style="top: 194px"></span>
+            <span class="gel-band" style="top: 250px"></span>
+          </div>
+          <div class="gel-lane" id="grave-lane">
+            <h3>Grave</h3>
+            <span class="gel-band draggable" data-target="54" data-target-bp="118" style="top: 42px"></span>
+            <span class="gel-band draggable" data-target="112" data-target-bp="204" style="top: 98px"></span>
+            <span class="gel-band draggable" data-target="170" data-target-bp="287" style="top: 196px"></span>
+            <span class="gel-band draggable" data-target="228" data-target-bp="391" style="top: 244px"></span>
+            <span class="gel-band draggable" data-target="276" data-target-bp="462" style="top: 286px"></span>
+          </div>
+          <div class="gel-lane">
+            <h3>Reference</h3>
+            <span class="gel-band" style="top: 54px"></span>
+            <span class="gel-band" style="top: 112px"></span>
+            <span class="gel-band" style="top: 170px"></span>
+            <span class="gel-band" style="top: 228px"></span>
+            <span class="gel-band" style="top: 276px"></span>
+          </div>
+          <div class="gel-lane">
+            <h3>Control A</h3>
+            <span class="gel-band selectable" data-control-only="true" style="top: 138px"></span>
+            <span class="gel-band selectable" style="top: 194px"></span>
+            <span class="gel-band selectable" data-control-only="true" style="top: 258px"></span>
+          </div>
+          <div class="gel-lane">
+            <h3>Control B</h3>
+            <span class="gel-band selectable" style="top: 54px"></span>
+            <span class="gel-band selectable" data-control-only="true" style="top: 144px"></span>
+            <span class="gel-band selectable" data-control-only="true" style="top: 218px"></span>
+          </div>
+          <div class="acetate-overlay" aria-hidden="true"></div>
+        </div>
+        <button class="game-button gel-submit" id="gel-submit" type="button">Verify exclusions</button>
+        <p class="dna-status" id="dna-status" aria-live="polite"></p>
+      </section>
+
+      <section class="next-test" id="next-test" aria-labelledby="next-test-title">
+        <p class="dna-kicker">Next examination unlocked</p>
+        <h2 id="next-test-title">Suggested follow-up: external sequence lookup</h2>
+        <p>The nuclear profile identifies the Grave sample. Confirm the species record by looking up the nucleotide at each requested position in NCBI's <em>Pinus palustris</em> chloroplast <em>rbcL</em> record, then enter the bases below.</p>
+        <a class="reference-source" href="https://www.ncbi.nlm.nih.gov/nuccore/KY626769.1" target="_blank" rel="noopener">Open NCBI record KY626769.1</a>
+        <div class="sequence-grid" id="sequence-grid" aria-label="Chloroplast DNA base selection"></div>
+        <button class="game-button sequence-submit" id="sequence-submit" type="button">Verify sequence</button>
+        <p class="dna-status" id="sequence-status" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <section class="success-screen" aria-live="assertive" aria-label="Verification successful">
+      <pre class="success-terminal" id="success-terminal"></pre>
+      <div class="success-word">SUCCESS</div>
+    </section>
+
+    <script>
+      const dentalLock = document.getElementById('dental-lock');
+      const matrixRain = document.getElementById('matrix-rain');
+      const progressBar = document.getElementById('progress-bar');
+      const loadingScreen = document.querySelector('.loading-screen');
+      const recordPage = document.querySelector('.record-page');
+      const dnaCore = document.getElementById('dna-core');
+      const botanicalLock = document.getElementById('botanical-lock');
+      const dnaPage = document.querySelector('.dna-page');
+
+      function unlockDnaCore() {
+        dnaCore.classList.add('unlocked');
+        dnaCore.querySelector('.lock-label').textContent = 'DNA Record';
+        dnaCore.querySelector('.lock-label').removeAttribute('aria-hidden');
+        dnaCore.querySelector('.lock-glyph').setAttribute('aria-label', 'Unlocked');
+        dnaCore.setAttribute('role', 'button');
+        dnaCore.setAttribute('tabindex', '0');
+      }
+
+      function unlockBotanicalLock() {
+        botanicalLock.classList.add('unlocked');
+        botanicalLock.querySelector('.lock-label').textContent = 'Botanical Records';
+        botanicalLock.querySelector('.lock-label').removeAttribute('aria-hidden');
+        botanicalLock.querySelector('.lock-glyph').setAttribute('aria-label', 'Unlocked');
+      }
+
+      botanicalLock.addEventListener('click', () => {
+        if (botanicalLock.classList.contains('unlocked')) window.location.href = 'botanical-record.html';
+      });
+
+      function applySavedDentalCompletion() {
+        if (museumAuth.getProgress('biological-dental-completed', 'false') === 'true') {
+          unlockDnaCore();
+        }
+      }
+
+      if (museumAuth.getUser()) applySavedDentalCompletion();
+      window.addEventListener('museum-login', applySavedDentalCompletion);
+      if (museumAuth.getProgress('biological-dna-completed', 'false') === 'true') unlockBotanicalLock();
+
+      function startDentalRecord() {
+        if (museumAuth.getProgress('biological-dental-completed', 'false') === 'true') {
+          document.body.classList.add('record-open');
+          return;
+        }
+        document.body.classList.add('loading');
+        const matrixCharacters = '01ABCDEF<>[]{}#$%';
+        let progress = 0;
+        const loadingTimer = window.setInterval(() => {
+          progress = Math.min(progress + 4, 100);
+          progressBar.style.width = progress + '%';
+          matrixRain.textContent = Array.from({ length: 11 }, () => Array.from({ length: 58 }, () => matrixCharacters[Math.floor(Math.random() * matrixCharacters.length)]).join('')).join('\n');
+          if (progress === 100) {
+            window.clearInterval(loadingTimer);
+            window.setTimeout(() => {
+              document.body.classList.remove('loading');
+              document.body.classList.add('record-open');
+            }, 260);
+          }
+        }, 70);
+      }
+
+      dentalLock.addEventListener('click', startDentalRecord);
+
+      const dentalMatrix = document.getElementById('dental-matrix');
+      const matrixInstruction = document.getElementById('matrix-instruction');
+      const matrixSubmit = document.getElementById('matrix-submit');
+      const gameProgress = document.getElementById('game-progress');
+      const gameStatus = document.getElementById('game-status');
+      const matrixRecords = [
+        ['OK', 'OK', 'OK', 'AM', 'OK', 'OK', 'OK', 'OK', 'OK', 'OK', 'OK', 'OK', 'OK', 'OK', 'OK', 'MI'],
+        ['OK', 'AU', 'OK', 'OK', 'OK', 'OK', 'OK', 'OK', 'OK', 'OK', 'PR', 'OK', 'OK', 'OK', 'CH', 'OK'],
+      ];
+      const departureTeeth = new Set([4, 16, 18, 27, 31]);
+      const selectedCells = new Set();
+
+      function renderMatrix() {
+        dentalMatrix.innerHTML = '';
+        ['Upper arch // teeth 1-16', 'Lower arch // teeth 17-32'].forEach((label, rowIndex) => {
+          const rowLabel = document.createElement('div');
+          rowLabel.className = 'matrix-row-label';
+          rowLabel.textContent = label;
+          dentalMatrix.appendChild(rowLabel);
+          matrixRecords[rowIndex].forEach((code, columnIndex) => {
+            const toothNumber = rowIndex * 16 + columnIndex + 1;
+            const cell = document.createElement('button');
+            cell.className = 'matrix-cell';
+            cell.type = 'button';
+            cell.dataset.tooth = toothNumber;
+            cell.dataset.code = code;
+            cell.innerHTML = '<span class="matrix-tooth">#' + toothNumber + '</span><span class="matrix-code">' + code + '</span>';
+            cell.addEventListener('click', () => {
+              if (selectedCells.has(toothNumber)) {
+                selectedCells.delete(toothNumber);
+                cell.classList.remove('selected');
+              } else {
+                selectedCells.add(toothNumber);
+                cell.classList.add('selected');
+              }
+            });
+            dentalMatrix.appendChild(cell);
+          });
+        });
+      }
+
+      matrixSubmit.addEventListener('click', () => {
+        const matches = departureTeeth.size === selectedCells.size && [...departureTeeth].every(tooth => selectedCells.has(tooth));
+        if (!matches) {
+          gameStatus.textContent = '[mismatch] Select exactly the five departures: #4, #16, #18, #27, and #31.';
+          return;
+        }
+        document.body.classList.add('success');
+        window.setTimeout(() => {
+          document.body.classList.remove('record-open', 'success');
+          museumAuth.setProgress('biological-dental-completed', 'true');
+          unlockDnaCore();
+        }, 3000);
+      });
+
+      function openDnaRecord() {
+        if (!dnaCore.classList.contains('unlocked')) return;
+        document.body.classList.remove('record-open');
+        document.body.classList.add('dna-open');
+      }
+
+      dnaCore.addEventListener('click', openDnaRecord);
+      dnaCore.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          openDnaRecord();
+        }
+      });
+
+      const gelBoard = document.getElementById('gel-board');
+      const dnaStatus = document.getElementById('dna-status');
+      const gelSubmit = document.getElementById('gel-submit');
+      const gelInstruction = document.getElementById('gel-instruction');
+      const nextTest = document.getElementById('next-test');
+      const successTerminal = document.getElementById('success-terminal');
+      let dnaStage = 1;
+
+      gelBoard.querySelectorAll('.gel-band.selectable').forEach(band => {
+        band.addEventListener('click', () => {
+          if (dnaStage !== 1) return;
+          band.classList.toggle('selected');
+        });
+      });
+
+      gelBoard.querySelectorAll('.gel-band.draggable').forEach(band => {
+        let pointerOffset = 0;
+        let laneBounds;
+        band.addEventListener('pointerdown', event => {
+          laneBounds = band.parentElement.getBoundingClientRect();
+          pointerOffset = event.clientY - laneBounds.top - band.offsetTop;
+          band.setPointerCapture(event.pointerId);
+          band.classList.add('dragging');
+        });
+        band.addEventListener('pointermove', event => {
+          if (!band.hasPointerCapture(event.pointerId)) return;
+          const nextTop = Math.max(0, Math.min(band.parentElement.clientHeight - band.offsetHeight, event.clientY - laneBounds.top - pointerOffset));
+          band.style.top = `${nextTop}px`;
+        });
+        band.addEventListener('pointerup', event => {
+          if (band.hasPointerCapture(event.pointerId)) band.releasePointerCapture(event.pointerId);
+          band.classList.remove('dragging');
+        });
+        band.addEventListener('click', () => {
+          if (dnaStage === 3) band.classList.toggle('selected');
+        });
+      });
+
+      gelSubmit.addEventListener('click', () => {
+        const bands = Array.from(gelBoard.querySelectorAll('.gel-band.draggable'));
+        if (dnaStage === 1) {
+          const controls = Array.from(gelBoard.querySelectorAll('.gel-band[data-control-only]'));
+          const selectedControls = controls.filter(band => band.classList.contains('selected'));
+          if (selectedControls.length !== controls.length) {
+            dnaStatus.textContent = '[contamination unresolved] Select every band found only in Control A or Control B.';
+            return;
+          }
+          dnaStage = 2;
+          gelInstruction.textContent = 'Move Grave bands to 118 bp, 204 bp, 287 bp, 391 bp, and 462 bp. Then verify.';
+          gelSubmit.textContent = 'Verify Grave alignment';
+          dnaStatus.textContent = '[controls excluded] The remaining question concerns the Grave sample.';
+          return;
+        }
+
+        const aligned = bands.every(band => Math.abs(parseFloat(band.style.top) - Number(band.dataset.target)) <= 9);
+        if (dnaStage === 2) {
+          if (!aligned) {
+            dnaStatus.textContent = '[inconclusive] Reposition every Grave band against the transparent Reference alignment sheet.';
+            return;
+          }
+          dnaStage = 3;
+          bands.forEach(band => band.classList.add('selectable'));
+          gelInstruction.textContent = 'Alignment achieved. Select all five Grave bands that now reconstruct the Reference profile, then submit the final comparison.';
+          gelSubmit.textContent = 'Confirm reconstructed profile';
+          dnaStatus.textContent = '[alignment accepted] Select the five matching Grave fragments.';
+          return;
+        }
+
+        const selectedGrave = bands.filter(band => band.classList.contains('selected'));
+        if (aligned && selectedGrave.length === bands.length) {
+          dnaStatus.textContent = '[match confirmed] The Grave sample aligns with the Reference profile. The buried individual is represented by the Grave sample.';
+          nextTest.classList.add('revealed');
+        } else {
+          dnaStatus.textContent = '[profile incomplete] Select all five aligned Grave bands before closing the comparison.';
+        }
+      });
+
+      const sequenceGrid = document.getElementById('sequence-grid');
+      const sequenceSubmit = document.getElementById('sequence-submit');
+      const sequenceStatus = document.getElementById('sequence-status');
+      const sequenceSites = [
+        { position: '120', answer: 'A' },
+        { position: '121', answer: 'C' },
+        { position: '200', answer: 'A' },
+        { position: '203', answer: 'G' },
+        { position: '240', answer: 'T' },
+        { position: '241', answer: 'G' },
+        { position: '300', answer: 'A' },
+        { position: '301', answer: 'G' },
+        { position: '360', answer: 'T' },
+        { position: '361', answer: 'G' },
+        { position: '450', answer: 'C' },
+        { position: '451', answer: 'C' },
+      ];
+      const sequenceBases = ['A', 'C', 'G', 'T'];
+      const selectedSequence = new Map();
+
+      sequenceSites.forEach(site => {
+        const siteElement = document.createElement('div');
+        siteElement.className = 'sequence-site';
+        siteElement.innerHTML = '<strong>NCBI position ' + site.position + '</strong><div class="base-options"></div>';
+        const options = siteElement.querySelector('.base-options');
+        sequenceBases.forEach(base => {
+          const option = document.createElement('button');
+          option.className = 'base-option';
+          option.type = 'button';
+          option.textContent = base;
+          option.addEventListener('click', () => {
+            options.querySelectorAll('.base-option').forEach(item => item.classList.remove('selected'));
+            option.classList.add('selected');
+            selectedSequence.set(site.position, base);
+          });
+          options.appendChild(option);
+        });
+        sequenceGrid.appendChild(siteElement);
+      });
+
+      sequenceSubmit.addEventListener('click', () => {
+        if (selectedSequence.size !== sequenceSites.length) {
+          sequenceStatus.textContent = '[sequence incomplete] Select one base at every sampled position.';
+          return;
+        }
+        const matches = sequenceSites.every(site => selectedSequence.get(site.position) === site.answer);
+        if (matches) {
+          sequenceGrid.classList.add('complete');
+          sequenceSubmit.disabled = true;
+          sequenceSubmit.textContent = 'Sequence confirmed';
+          sequenceStatus.textContent = '[chloroplast read confirmed] The independent sequence supports the Grave sample identification.';
+          successTerminal.textContent = '';
+          document.body.classList.add('dna-complete');
+          const terminalMessage = 'Additional fragment detected. Origin undetermined.';
+          let typedCharacters = 0;
+          const typingTimer = window.setInterval(() => {
+            successTerminal.textContent += terminalMessage[typedCharacters];
+            typedCharacters += 1;
+            if (typedCharacters === terminalMessage.length) {
+              window.clearInterval(typingTimer);
+              window.setTimeout(() => {
+                document.body.classList.add('success');
+                window.setTimeout(() => {
+                  document.body.classList.remove('dna-open', 'dna-complete', 'record-open', 'success');
+                  museumAuth.setProgress('biological-dna-completed', 'true');
+                  unlockBotanicalLock();
+                }, 3000);
+              }, 5000);
+            }
+          }, 38);
+          return;
+        }
+        sequenceStatus.textContent = '[sequence mismatch] Recheck the requested positions in NCBI record KY626769.1 and try again.';
+      });
+
+      renderMatrix();
+    </script>
+  </body>
+</html>

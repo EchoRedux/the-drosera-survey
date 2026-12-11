@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Newspaper Clipping I | The Drosera Survey</title>
+    <script src="auth.js"></script>
+    <style>
+      :root {
+        --bg: #060b08;
+        --panel: rgba(16, 24, 20, 0.92);
+        --line: rgba(185, 163, 114, 0.35);
+        --text: #f1e7cf;
+        --muted: #8e998e;
+        --accent: #c9a96d;
+        --paper: #d8ceb3;
+        --ink: #28251d;
+        --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        padding: 28px;
+        min-height: 100vh;
+        color: var(--text);
+        font-family: "Georgia", "Times New Roman", serif;
+        background:
+          radial-gradient(circle at top left, rgba(123, 139, 99, 0.18), transparent 22%),
+          linear-gradient(135deg, #040705 0%, #0b140f 45%, #050806 100%);
+      }
+
+      .page {
+        max-width: 1200px;
+        margin: 0 auto;
+        border: 1px solid var(--line);
+        background: linear-gradient(180deg, rgba(10, 16, 13, 0.96), rgba(8, 12, 10, 0.98));
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .hero {
+        padding: 32px 36px 20px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .eyebrow {
+        margin-bottom: 10px;
+        color: var(--accent);
+        font-size: 0.78rem;
+        letter-spacing: 0.4em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: clamp(1.8rem, 2.8vw, 2.4rem);
+        letter-spacing: 0.04em;
+      }
+
+      .subtitle {
+        max-width: 760px;
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+
+      .back-link {
+        display: inline-block;
+        margin: 16px 36px 0;
+        color: var(--accent);
+        text-decoration: none;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        font-size: 0.82rem;
+      }
+
+      .clipping-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        padding: 24px 36px 36px;
+      }
+
+      .clipping-panel {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        padding: 20px;
+      }
+
+      .clipping-panel {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 620px;
+        background: rgba(4, 8, 6, 0.96);
+      }
+
+      .document-image {
+        display: block;
+        width: 100%;
+        max-height: 760px;
+        object-fit: contain;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        cursor: zoom-in;
+      }
+
+      .image-lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        display: grid;
+        place-items: center;
+        padding: 28px;
+        background: rgba(2, 4, 3, 0.9);
+        overflow: hidden;
+        cursor: zoom-out;
+      }
+
+      .image-lightbox img {
+        max-width: 94vw;
+        max-height: 94vh;
+        object-fit: contain;
+        box-shadow: 0 18px 60px rgba(0, 0, 0, 0.65);
+        cursor: default;
+      }
+
+      .image-magnifier {
+        position: fixed;
+        z-index: 31;
+        width: 180px;
+        height: 180px;
+        border: 3px solid var(--accent);
+        border-radius: 50%;
+        background-repeat: no-repeat;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.7), inset 0 0 0 2px rgba(2, 4, 3, 0.55);
+        pointer-events: auto;
+        transform: translate(-50%, -50%);
+        display: none;
+        cursor: grab;
+      }
+
+      .image-magnifier.dragging {
+        cursor: grabbing;
+      }
+
+      @media (max-width: 840px) {
+        body { padding: 12px; }
+        .hero, .back-link, .clipping-layout { padding-left: 18px; padding-right: 18px; }
+        .clipping-layout { grid-template-columns: 1fr; }
+      }
+
+      @media (max-width: 520px) {
+        .clipping-panel { padding: 12px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <section class="hero">
+        <div class="eyebrow">Newspaper Archive</div>
+        <h1>Newspaper Clipping I</h1>
+        <p class="subtitle">May 7, 1931</p>
+      </section>
+
+      <a class="back-link" href="index.html">Return to Archive</a>
+
+      <section class="clipping-layout">
+        <div class="clipping-panel">
+          <img class="document-image" src="Newspaper.png" alt="Newspaper clipping of The DeFuniak Herald" />
+        </div>
+
+        <div class="clipping-panel">
+          <img class="document-image" src="Archivist%20Copy.png" alt="Archivist's copy of the newspaper clipping" />
+        </div>
+      </section>
+    </div>
+
+    <script>
+      document.querySelectorAll('img[alt]').forEach(image => {
+        image.addEventListener('click', () => {
+          const lightbox = document.createElement('div');
+          const enlargedImage = document.createElement('img');
+          const magnifier = document.createElement('div');
+          lightbox.className = 'image-lightbox';
+          magnifier.className = 'image-magnifier';
+          enlargedImage.src = image.src;
+          enlargedImage.alt = image.alt;
+          lightbox.appendChild(enlargedImage);
+          lightbox.appendChild(magnifier);
+          document.body.appendChild(lightbox);
+          const updateMagnifier = (clientX, clientY) => {
+            const imageBounds = enlargedImage.getBoundingClientRect();
+            const lensRadius = 90;
+            const edgeReach = 42;
+            const x = Math.max(imageBounds.left - edgeReach, Math.min(imageBounds.right + edgeReach, clientX));
+            const y = Math.max(imageBounds.top - edgeReach, Math.min(imageBounds.bottom + edgeReach, clientY));
+            if (imageBounds.width < lensRadius * 2 || imageBounds.height < lensRadius * 2) {
+              return;
+            }
+            const zoom = 2;
+            const lensSize = 180;
+            magnifier.style.display = 'block';
+            magnifier.style.left = `${x}px`;
+            magnifier.style.top = `${y}px`;
+            magnifier.style.backgroundImage = `url("${enlargedImage.src}")`;
+            magnifier.style.backgroundSize = `${imageBounds.width * zoom}px ${imageBounds.height * zoom}px`;
+            magnifier.style.backgroundPosition = `-${(x - imageBounds.left) * zoom - lensSize / 2}px -${(y - imageBounds.top) * zoom - lensSize / 2}px`;
+          };
+
+          const positionLensAtCenter = () => {
+            const imageBounds = enlargedImage.getBoundingClientRect();
+            updateMagnifier((imageBounds.left + imageBounds.right) / 2, (imageBounds.top + imageBounds.bottom) / 2);
+          };
+
+          magnifier.addEventListener('pointerdown', event => {
+            event.stopPropagation();
+            magnifier.setPointerCapture(event.pointerId);
+            magnifier.classList.add('dragging');
+          });
+          magnifier.addEventListener('pointermove', event => {
+            if (magnifier.hasPointerCapture(event.pointerId)) updateMagnifier(event.clientX, event.clientY);
+          });
+          lightbox.addEventListener('pointermove', event => {
+            if (magnifier.hasPointerCapture(event.pointerId)) updateMagnifier(event.clientX, event.clientY);
+          });
+          magnifier.addEventListener('pointerup', event => {
+            if (magnifier.hasPointerCapture(event.pointerId)) magnifier.releasePointerCapture(event.pointerId);
+            magnifier.classList.remove('dragging');
+          });
+          enlargedImage.addEventListener('load', positionLensAtCenter);
+          if (enlargedImage.complete) positionLensAtCenter();
+          lightbox.addEventListener('click', event => {
+            if (event.target === lightbox) lightbox.remove();
+          });
+          document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') lightbox.remove();
+          }, { once: true });
+        });
+      });
+    </script>
+  </body>
+</html>

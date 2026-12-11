@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Observations | The Drosera Survey</title>
+    <script src="auth.js"></script>
+    <style>
+      :root {
+        --bg: #060b08;
+        --panel: rgba(16, 24, 20, 0.92);
+        --line: rgba(185, 163, 114, 0.35);
+        --text: #f1e7cf;
+        --muted: #8e998e;
+        --accent: #c9a96d;
+        --accent-2: #7b8b63;
+        --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        font-family: "Georgia", "Times New Roman", serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(123, 139, 99, 0.18), transparent 22%),
+          linear-gradient(135deg, #040705 0%, #0b140f 45%, #050806 100%);
+        min-height: 100vh;
+        padding: 28px;
+      }
+
+      .page {
+        max-width: 1200px;
+        margin: 0 auto;
+        border: 1px solid var(--line);
+        background: linear-gradient(180deg, rgba(10, 16, 13, 0.96), rgba(8, 12, 10, 0.98));
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .hero {
+        padding: 32px 36px 20px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.4em;
+        color: var(--accent);
+        font-size: 0.78rem;
+        margin-bottom: 10px;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: clamp(1.8rem, 2.8vw, 2.4rem);
+        letter-spacing: 0.04em;
+      }
+
+      .subtitle {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.7;
+        max-width: 760px;
+      }
+
+      .back-link {
+        display: inline-block;
+        margin: 16px 36px 0;
+        color: var(--accent);
+        text-decoration: none;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        font-size: 0.82rem;
+      }
+
+      .specimen-grid {
+        padding: 24px 36px 36px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 16px;
+      }
+
+      .specimen-card {
+        border: 1px solid rgba(185, 163, 114, 0.25);
+        background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+        padding: 14px;
+        cursor: pointer;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+        min-height: 144px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+        text-align: center;
+        color: var(--text);
+        font: inherit;
+      }
+
+      .specimen-card.flip-card {
+        padding: 0;
+        border: none;
+        background: transparent;
+        perspective: 700px;
+      }
+
+      .flip-card-inner {
+        width: 100%;
+        min-height: 144px;
+        position: relative;
+        transform-style: preserve-3d;
+        transition: transform 0.45s ease;
+      }
+
+      .flip-card.flipped .flip-card-inner {
+        transform: rotateY(180deg);
+      }
+
+      .flip-card-face {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 14px;
+        border: 1px solid rgba(185, 163, 114, 0.25);
+        background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+        backface-visibility: hidden;
+      }
+
+      .flip-card-face::before {
+        content: "";
+        position: absolute;
+        inset: 8px;
+        border: 1px solid rgba(185, 163, 114, 0.14);
+        pointer-events: none;
+      }
+
+      .flip-card-back {
+        transform: rotateY(180deg);
+      }
+
+      .archive-key {
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: 0.78rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .archive-subtitle {
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 0.72rem;
+        line-height: 1.45;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .specimen-card:hover {
+        transform: translateY(-3px);
+        border-color: rgba(185, 163, 114, 0.45);
+      }
+
+      .specimen-card.locked {
+        opacity: 0.45;
+        cursor: not-allowed;
+        filter: grayscale(0.7);
+      }
+
+      .specimen-card.locked:hover {
+        transform: none;
+        border-color: transparent;
+      }
+
+      .lock-state {
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 0.72rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .specimen-card::before {
+        content: "";
+        position: absolute;
+        inset: 8px;
+        border: 1px solid rgba(185, 163, 114, 0.14);
+        pointer-events: none;
+      }
+
+      .specimen-label {
+        font-size: 0.76rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+
+      .specimen-title {
+        font-size: 0.95rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-top: 8px;
+        text-align: center;
+      }
+
+      .specimen-note {
+        color: var(--muted);
+        font-size: 0.86rem;
+        line-height: 1.45;
+        margin-top: 10px;
+      }
+
+      .modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(3, 6, 4, 0.75);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        z-index: 20;
+      }
+
+      .modal.active {
+        display: flex;
+      }
+
+      .modal-card {
+        width: min(520px, 100%);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+        padding: 20px;
+        position: relative;
+      }
+
+      .modal-close {
+        position: absolute;
+        top: 10px;
+        right: 12px;
+        border: none;
+        background: transparent;
+        color: var(--text);
+        cursor: pointer;
+        font-size: 1rem;
+      }
+
+      .modal-card h2 {
+        margin: 0 0 10px;
+        font-size: 1.1rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .modal-card p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.75;
+      }
+
+      @media (max-width: 840px) {
+        body { padding: 12px; }
+        .hero, .back-link, .specimen-grid { padding-left: 18px; padding-right: 18px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <section class="hero">
+        <div class="eyebrow">Archive Annex</div>
+        <h1>Observations</h1>
+        <p class="subtitle">
+          The observation ledger now sits in a sequence of specimen cases, each one holding a single field note for close study.
+        </p>
+      </section>
+
+      <a class="back-link" href="index.html">← Return to Archive</a>
+
+      <section class="specimen-grid" id="specimen-grid"></section>
+    </div>
+
+    <div class="modal" id="observation-modal">
+      <div class="modal-card">
+        <button class="modal-close" id="close-modal" aria-label="Close">×</button>
+        <h2 id="modal-title">Observation</h2>
+        <p id="modal-text"></p>
+      </div>
+    </div>
+
+    <script>
+      const observations = Array.from({ length: 20 }, (_, index) => {
+        const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'][index];
+        const details = [
+          'Mist gathered over the reed beds and settled low along the path.',
+          'A single heron stood in the shallows and watched the survey markers.',
+          'Pale pollen drifted across the boardwalk in a thin silver veil.',
+          'The evening insects filled the air with a low, dry hum.',
+          'A broken stem lay beside the path, still damp with river water.',
+          'Rain darkened the marsh water until it reflected the sky like iron.',
+          'Strange silence held between the pines for several minutes.',
+          'Hoofprints ran along the marsh edge and vanished into the reeds.',
+          'Long shadows stretched beyond the cattails as the light fell.',
+          'A moth rested on the specimen case, wings folded like a shut prayer.',
+          'Wind lifted the edge of the map and turned it toward the water.',
+          'The scent of reeds rose sharply after the storm passed.',
+          'A cluster of small fungi gathered near the roots of a willow. A sealed fragment packet was logged beside the specimen case.',
+          'The bog water held a metallic sheen beneath the clouded noon.',
+          'Iris petals folded tight against the cold air of the morning.',
+          'A narrow scrape marked the clay bank where the ground had shifted.',
+          'One white feather caught in wire by the old survey post.',
+          'A distant bell sounded from the estate lane and carried over the marsh.',
+          'The survey marker leaned westward as if nudged by invisible pressure.',
+          'An echo of footsteps moved through the mist long after the path was empty.'
+        ];
+        return { title: `Observation ${roman}`, text: `${details[index]}` };
+      });
+
+      const archiveDetails = {
+        2: { title: 'Sundew Density', key: 'O', description: 'Insect activity decreases near Marker 12.' },
+        3: { title: 'Population', key: 'M', description: 'Meadow edge contains significantly denser Drosera population.' },
+        6: { title: 'Unusual Alignment', key: 'W', description: 'Several plant roots appear to orient toward the marker itself.' },
+        8: { title: 'Unknown Marker', key: 'A', description: 'Wooden survey marker lacks expected weathering.' },
+        11: { title: 'Waterline Shift', key: 'E', description: 'Water level inconsistent with surrounding terrain.' },
+        12: { title: 'Marker 12', description: 'Unexpected root formation on collected Drosera capillaris specimen.', subtitle: 'Reference: Comparison Map; Authorization: FIELDSTONE' },
+        13: { title: 'Sealed Fragment', description: 'Wetland fragment MO-31-BOT-003 was sealed before the burial sample entered laboratory processing.', subtitle: 'Reference: Plant Sketch II; Authorization Code: BOTANY' },
+        15: { title: 'Disturbed Soil', key: 'D', description: 'Soil composition changes abruptly within two meters.' },
+        17: { title: 'Unaccounted Specimen', description: 'Specimen DS-SP-017 was not present when I arrived. It was present when I returned. I did not collect it. Yet it is included in my field bag.', subtitle: 'Authorization Code Fragment 1: OBJECT-' }
+      };
+
+      const alwaysUnlockedObservations = new Set([2, 3, 6, 8, 11, 15]);
+      const unlockedArtifacts = new Set(JSON.parse(museumAuth.getProgress('museum-archive-unlocked', '[]')));
+      const observation12Unlocked = museumAuth.getProgress('museum-meadow-entered') === 'true'
+        && unlockedArtifacts.has('plant');
+      const observation13Unlocked = museumAuth.getProgress('biological-botanical-completed', 'false') === 'true';
+      const observation17Unlocked = museumAuth.getProgress('plant-sketch-ii-unidentified-completed', 'false') === 'true';
+
+      window.addEventListener('museum-login', () => window.location.reload());
+
+      const specimenGrid = document.getElementById('specimen-grid');
+      const modal = document.getElementById('observation-modal');
+      const modalTitle = document.getElementById('modal-title');
+      const modalText = document.getElementById('modal-text');
+      const closeModal = document.getElementById('close-modal');
+
+      observations.forEach((observation, index) => {
+        const observationNumber = index + 1;
+        const archiveDetail = archiveDetails[observationNumber];
+        const isUnlocked = alwaysUnlockedObservations.has(observationNumber)
+          || (observationNumber === 12 && observation12Unlocked)
+          || (observationNumber === 13 && observation13Unlocked)
+          || (observationNumber === 17 && observation17Unlocked);
+        const card = document.createElement('button');
+        card.className = 'specimen-card flip-card';
+        if (!isUnlocked) {
+          card.classList.add('locked');
+          card.disabled = true;
+          card.setAttribute('aria-label', `${observation.title} locked`);
+        } else {
+          card.setAttribute('aria-label', `Flip ${observation.title}`);
+        }
+        card.innerHTML = `
+          <div class="flip-card-inner">
+            <div class="flip-card-face">
+              <div class="specimen-label">${observation.title}</div>
+              ${!isUnlocked ? '<div class="lock-state">Locked</div>' : ''}
+            </div>
+            <div class="flip-card-face flip-card-back">
+              <div class="specimen-label">${observation.title}</div>
+              ${archiveDetail ? `
+                <div class="specimen-title">${archiveDetail.title}</div>
+                ${archiveDetail.key ? `<div class="archive-key">Archive Key: ${archiveDetail.key}</div>` : ''}
+                ${archiveDetail.description ? `<div class="specimen-note">${archiveDetail.description}</div>` : ''}
+                ${archiveDetail.subtitle ? `<div class="archive-subtitle">${archiveDetail.subtitle}</div>` : ''}
+              ` : ''}
+            </div>
+          </div>
+        `;
+        if (isUnlocked) {
+          card.addEventListener('click', () => {
+            card.classList.toggle('flipped');
+          });
+        }
+        specimenGrid.appendChild(card);
+      });
+
+      function closeObservation() {
+        modal.classList.remove('active');
+      }
+
+      closeModal.addEventListener('click', closeObservation);
+      modal.addEventListener('click', event => {
+        if (event.target === modal) closeObservation();
+      });
+    </script>
+  </body>
+</html>

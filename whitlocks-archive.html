@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Whitlock's Archive | The Drosera Survey</title>
+    <script src="auth.js"></script>
+    <style>
+      :root {
+        --panel: rgba(16, 24, 20, 0.92);
+        --line: rgba(185, 163, 114, 0.35);
+        --text: #f1e7cf;
+        --muted: #8e998e;
+        --accent: #c9a96d;
+        --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        font-family: "Georgia", "Times New Roman", serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(123, 139, 99, 0.18), transparent 22%),
+          linear-gradient(135deg, #040705 0%, #0b140f 45%, #050806 100%);
+        min-height: 100vh;
+        padding: 28px;
+      }
+
+      .page {
+        max-width: 1200px;
+        margin: 0 auto;
+        border: 1px solid var(--line);
+        background: linear-gradient(180deg, rgba(10, 16, 13, 0.96), rgba(8, 12, 10, 0.98));
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .hero {
+        padding: 32px 36px 20px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.4em;
+        color: var(--accent);
+        font-size: 0.78rem;
+        margin-bottom: 10px;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: clamp(1.8rem, 2.8vw, 2.4rem);
+        letter-spacing: 0.04em;
+      }
+
+      .subtitle {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.7;
+        max-width: 760px;
+      }
+
+      .back-link {
+        display: inline-block;
+        margin: 16px 36px 0;
+        color: var(--accent);
+        text-decoration: none;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        font-size: 0.82rem;
+      }
+
+      .archive-layout {
+        padding: 24px 36px 36px;
+      }
+
+      .archive-panel,
+      .record-navigation {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        padding: 20px;
+      }
+
+      .archive-panel {
+        min-height: 560px;
+        background: rgba(16, 24, 20, 0.7);
+      }
+
+      .record-status {
+        margin: 0 0 14px;
+        color: var(--muted);
+        font-family: Consolas, "Courier New", monospace;
+        font-size: 0.76rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .record-paper {
+        position: relative;
+        max-width: 780px;
+        margin: 0 auto;
+        padding: clamp(28px, 5vw, 56px);
+        border: 1px solid rgba(105, 78, 44, 0.5);
+        background:
+          linear-gradient(rgba(255, 248, 220, 0.2), rgba(255, 248, 220, 0.2)),
+          repeating-linear-gradient(0deg, rgba(91, 67, 38, 0.06) 0, rgba(91, 67, 38, 0.06) 1px, transparent 1px, transparent 30px),
+          #d8c59d;
+        box-shadow: 0 16px 32px rgba(0, 0, 0, 0.34), inset 0 0 40px rgba(93, 57, 25, 0.14);
+        color: #33281d;
+        font-family: "Courier New", Courier, monospace;
+        transform: rotate(-0.35deg);
+      }
+
+      .record-paper h2 {
+        margin: 0 0 6px;
+        color: #33281d;
+        font-size: clamp(1.25rem, 3vw, 1.8rem);
+        letter-spacing: 0.08em;
+        text-align: center;
+      }
+
+      .record-paper.has-comparison h2 {
+        padding-right: 210px;
+      }
+
+      .comparison-archive {
+        position: absolute;
+        top: 24px;
+        right: 24px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #463626;
+        font-size: 0.8rem;
+        letter-spacing: 0.08em;
+        line-height: 1.2;
+        text-align: right;
+        text-transform: uppercase;
+      }
+
+      .comparison-archive img,
+      .comparison-symbol-image {
+        width: 58px;
+        height: 78px;
+        object-fit: contain;
+        opacity: 0.78;
+      }
+
+      .record-kicker {
+        margin: 0 0 28px;
+        color: #66503a;
+        font-size: 0.94rem;
+        font-style: italic;
+        text-align: center;
+      }
+
+      .record-meta {
+        margin: 0 0 24px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid rgba(73, 52, 29, 0.34);
+        color: #463626;
+        font-size: 0.94rem;
+        line-height: 1.9;
+      }
+
+      .record-meta strong {
+        letter-spacing: 0.04em;
+      }
+
+      .record-body {
+        color: #33281d;
+        font-size: clamp(0.98rem, 1.6vw, 1.08rem);
+        line-height: 2;
+      }
+
+      .record-body p {
+        margin: 0 0 18px;
+      }
+
+      .record-body .record-label {
+        margin-top: 28px;
+        margin-bottom: 10px;
+        font-weight: 700;
+      }
+
+      .record-table {
+        width: 100%;
+        margin: 18px 0 24px;
+        border-collapse: collapse;
+        font-size: 0.92rem;
+      }
+
+      .record-table th,
+      .record-table td {
+        padding: 8px 10px;
+        border: 1px solid rgba(73, 52, 29, 0.34);
+        text-align: left;
+        vertical-align: top;
+      }
+
+      .record-table th {
+        background: rgba(73, 52, 29, 0.1);
+        font-weight: 700;
+      }
+
+      .archive-symbol {
+        width: min(100%, 240px);
+        margin: 30px auto 0;
+        transform: rotate(-2deg);
+      }
+
+      .archive-symbol-image {
+        display: block;
+        width: 100%;
+        height: auto;
+        opacity: 0.78;
+      }
+
+      .record-navigation {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+
+      .record-navigation button {
+        border: 1px solid rgba(185, 163, 114, 0.4);
+        padding: 10px 14px;
+        background: rgba(185, 163, 114, 0.12);
+        color: var(--text);
+        cursor: pointer;
+        font: inherit;
+      }
+
+      .record-navigation button:hover:not(:disabled) {
+        background: rgba(185, 163, 114, 0.24);
+      }
+
+      .record-navigation button:disabled {
+        cursor: not-allowed;
+        opacity: 0.4;
+      }
+
+      .record-navigation button:focus-visible,
+      .record-paper:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 4px;
+      }
+
+      .record-counter {
+        color: var(--muted);
+        font-family: Consolas, "Courier New", monospace;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+      }
+
+      .entry-title {
+        margin: 0 0 10px;
+        font-size: 1rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+
+      .entry-meta {
+        color: var(--muted);
+        font-size: 0.92rem;
+        margin-bottom: 16px;
+      }
+
+      .archive-reference {
+        display: inline-block;
+        margin: 8px 0 18px;
+        padding: 10px 14px;
+        border: 1px solid rgba(185, 163, 114, 0.28);
+        background: rgba(185, 163, 114, 0.12);
+        color: var(--text);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        font-size: 0.84rem;
+      }
+
+      .entry-body {
+        color: var(--text);
+        line-height: 1.8;
+        font-size: 0.98rem;
+      }
+
+      .sequence-survey {
+        margin-top: 24px;
+        padding: 22px;
+        border: 1px solid var(--line);
+        background: rgba(16, 24, 20, 0.82);
+      }
+
+      .sequence-survey h2 {
+        margin: 0 0 8px;
+        color: var(--accent);
+        font-size: 1.05rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .sequence-survey-intro {
+        margin: 0 0 20px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .sequence-question {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 130px;
+        gap: 16px;
+        align-items: center;
+        padding: 12px 0;
+        border-top: 1px solid rgba(185, 163, 114, 0.18);
+      }
+
+      .sequence-question label {
+        color: var(--text);
+        line-height: 1.5;
+      }
+
+      .sequence-question select {
+        width: 100%;
+        border: 1px solid rgba(185, 163, 114, 0.4);
+        padding: 9px 10px;
+        background: rgba(4, 8, 6, 0.82);
+        color: var(--text);
+        font: inherit;
+      }
+
+      .sequence-question select:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .trust-survey .sequence-question {
+        grid-template-columns: minmax(0, 1fr) 170px;
+      }
+
+      .missing-digit-survey .sequence-question {
+        grid-template-columns: minmax(0, 1fr) 220px;
+      }
+
+      .route-survey {
+        margin-top: 18px;
+        padding: 22px;
+        border: 1px solid var(--line);
+        background: rgba(16, 24, 20, 0.82);
+      }
+
+      .route-survey h2 {
+        margin: 0 0 8px;
+        color: var(--accent);
+        font-size: 1.05rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .route-survey-intro,
+      .bearing-key {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .bearing-key {
+        margin-top: 6px;
+        font-family: Consolas, "Courier New", monospace;
+        font-size: 0.88rem;
+      }
+
+      .route-station {
+        display: grid;
+        grid-template-columns: minmax(100px, 0.7fr) minmax(150px, 1fr) minmax(150px, 1fr);
+        gap: 14px;
+        align-items: end;
+        padding: 16px 0;
+        border-top: 1px solid rgba(185, 163, 114, 0.18);
+      }
+
+      .route-station:first-of-type {
+        margin-top: 18px;
+      }
+
+      .route-position {
+        color: var(--text);
+        line-height: 1.4;
+      }
+
+      .route-position strong {
+        display: block;
+        color: var(--accent);
+        font-size: 0.92rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .route-position span {
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+
+      .route-field {
+        display: grid;
+        gap: 6px;
+      }
+
+      .route-field label {
+        color: var(--muted);
+        font-size: 0.78rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .route-field select {
+        width: 100%;
+        border: 1px solid rgba(185, 163, 114, 0.4);
+        padding: 9px 10px;
+        background: rgba(4, 8, 6, 0.82);
+        color: var(--text);
+        font: inherit;
+      }
+
+      .route-field select:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .crt-transition {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        display: none;
+        place-items: center;
+        overflow: hidden;
+        background: #000;
+      }
+
+      .crt-transition.is-active {
+        display: grid;
+      }
+
+      .crt-transition::before {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background: #d8f7dc;
+        box-shadow: 0 0 18px 4px rgba(126, 255, 147, 0.72);
+        content: "";
+        transform: scaleY(1);
+        animation: crt-shutdown 1.6s ease-in forwards;
+      }
+
+      .matrix-loader {
+        position: relative;
+        z-index: 1;
+        width: 30px;
+        height: 30px;
+        border: 3px solid rgba(126, 255, 147, 0.22);
+        border-top-color: #7eff93;
+        border-radius: 50%;
+        box-shadow: 0 0 10px rgba(126, 255, 147, 0.5);
+        color: transparent;
+        font-size: 0;
+        opacity: 0;
+        animation: matrix-appear 0.4s ease-out 1.7s forwards, matrix-spin 1s linear 2.1s infinite;
+      }
+
+      .terminal-sequence {
+        position: relative;
+        z-index: 2;
+        display: none;
+        width: min(720px, calc(100% - 48px));
+        color: #7eff93;
+        font: 0.86rem/1.8 Consolas, "Courier New", monospace;
+        letter-spacing: 0.08em;
+        text-shadow: 0 0 8px rgba(126, 255, 147, 0.72);
+      }
+
+      .crt-transition.terminal-mode .matrix-loader {
+        display: none;
+      }
+
+      .crt-transition.terminal-mode .terminal-sequence {
+        display: block;
+      }
+
+      .terminal-line {
+        min-height: 1.8em;
+      }
+
+      .terminal-cursor {
+        display: inline-block;
+        width: 0.6em;
+        height: 1em;
+        margin-left: 4px;
+        vertical-align: -0.12em;
+        background: #7eff93;
+        box-shadow: 0 0 8px rgba(126, 255, 147, 0.9);
+        animation: terminal-blink 0.8s steps(2, end) infinite;
+      }
+
+      .authorization-title {
+        display: none;
+        color: #d8f7dc;
+        font-size: clamp(1.5rem, 5vw, 3.4rem);
+        letter-spacing: 0.12em;
+        line-height: 1.2;
+        text-align: center;
+        text-shadow: 0 0 14px rgba(126, 255, 147, 0.9);
+      }
+
+      .crt-transition.show-authorization .terminal-sequence {
+        display: none;
+      }
+
+      .crt-transition.show-authorization .authorization-title {
+        display: block;
+      }
+
+      @keyframes crt-shutdown {
+        0% { transform: scaleY(1); opacity: 1; }
+        78% { transform: scaleY(1); opacity: 0.9; }
+        100% { transform: scaleY(0.02); opacity: 0; }
+      }
+
+      @keyframes matrix-appear {
+        to { opacity: 1; }
+      }
+
+      @keyframes matrix-spin {
+        to { transform: rotate(360deg); }
+      }
+
+      @keyframes terminal-blink {
+        50% { opacity: 0; }
+      }
+
+      @media (max-width: 620px) {
+        .sequence-question,
+        .route-station,
+        .trust-survey .sequence-question,
+        .missing-digit-survey .sequence-question { grid-template-columns: 1fr; gap: 8px; }
+      }
+
+      @media (max-width: 840px) {
+        body { padding: 12px; }
+        .hero, .back-link, .archive-layout { padding-left: 18px; padding-right: 18px; }
+        .record-navigation { padding: 14px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <section class="hero">
+        <div class="eyebrow">Field Archive</div>
+        <h1>Whitlock's Archive</h1>
+        <p class="subtitle">Recovered records attributed to Elias Whitlock.</p>
+      </section>
+
+      <a class="back-link" href="index.html">← Return to Archive</a>
+
+      <section class="archive-layout">
+        <div class="archive-panel">
+          <p class="record-status" id="record-status">Archive records loading...</p>
+          <div class="record-navigation" aria-label="Archive record navigation">
+            <button id="previous-record" type="button">← Previous Record</button>
+            <span class="record-counter" id="record-counter">0 / 0</span>
+            <button id="next-record" type="button">Next Record →</button>
+          </div>
+          <article class="record-paper" id="record-paper" aria-live="polite"></article>
+          <form class="sequence-survey" aria-labelledby="sequence-survey-title">
+            <h2 id="sequence-survey-title">Order the Records</h2>
+            <p class="sequence-survey-intro">Use the dates and office notations. Some entries were written after the document's original date.</p>
+
+            <div class="sequence-question">
+              <label for="sequence-1">1. Whitlock records his private field sequence</label>
+              <select id="sequence-1" name="sequence-1">
+                <option value="" selected>Select date</option>
+                <option>May 11</option>
+                <option>May 12</option>
+                <option>May 14</option>
+                <option>May 16</option>
+                <option>May 18</option>
+                <option>May 19</option>
+              </select>
+            </div>
+
+            <div class="sequence-question">
+              <label for="sequence-2">2. Supplementary measurements are recorded</label>
+              <select id="sequence-2" name="sequence-2">
+                <option value="" selected>Select date</option>
+                <option>May 11</option>
+                <option>May 12</option>
+                <option>May 14</option>
+                <option>May 16</option>
+                <option>May 18</option>
+                <option>May 19</option>
+              </select>
+            </div>
+
+            <div class="sequence-question">
+              <label for="sequence-3">3. The Society asks about Station 06</label>
+              <select id="sequence-3" name="sequence-3">
+                <option value="" selected>Select date</option>
+                <option>May 11</option>
+                <option>May 12</option>
+                <option>May 14</option>
+                <option>May 16</option>
+                <option>May 18</option>
+                <option>May 19</option>
+              </select>
+            </div>
+
+            <div class="sequence-question">
+              <label for="sequence-4">4. Revision B removes Station 06</label>
+              <select id="sequence-4" name="sequence-4">
+                <option value="" selected>Select date</option>
+                <option>May 11</option>
+                <option>May 12</option>
+                <option>May 14</option>
+                <option>May 16</option>
+                <option>May 18</option>
+                <option>May 19</option>
+              </select>
+            </div>
+
+            <div class="sequence-question">
+              <label for="sequence-5">5. The official register is filed</label>
+              <select id="sequence-5" name="sequence-5">
+                <option value="" selected>Select date</option>
+                <option>May 11</option>
+                <option>May 12</option>
+                <option>May 14</option>
+                <option>May 16</option>
+                <option>May 18</option>
+                <option>May 19</option>
+              </select>
+            </div>
+
+            <div class="sequence-question">
+              <label for="sequence-6">6. Whitlock's supplementary reply is received</label>
+              <select id="sequence-6" name="sequence-6">
+                <option value="" selected>Select date</option>
+                <option>May 11</option>
+                <option>May 12</option>
+                <option>May 14</option>
+                <option>May 16</option>
+                <option>May 18</option>
+                <option>May 19</option>
+              </select>
+            </div>
+          </form>
+
+          <form class="route-survey" aria-labelledby="route-survey-title">
+            <h2 id="route-survey-title">Six-station route</h2>
+            <p class="route-survey-intro">Enter the station at each field position, then record the bearing from the previous station.</p>
+            <p class="bearing-key">Bearing key: 000° = north, 090° = east, 180° = south, 270° = west.</p>
+
+            <div class="route-station">
+              <div class="route-position"><strong>Position 1</strong></div>
+              <div class="route-field">
+                <label for="route-station-1">Station</label>
+                <select id="route-station-1" name="route-station-1">
+                  <option value="" selected>Select station</option>
+                  <option>Station 01</option>
+                  <option>Station 02</option>
+                  <option>Station 03</option>
+                  <option>Station 04</option>
+                  <option>Station 05</option>
+                  <option>Station 06</option>
+                </select>
+              </div>
+              <div class="route-field">
+                <label for="route-bearing-1">Bearing from previous</label>
+                <select id="route-bearing-1" name="route-bearing-1">
+                  <option value="" selected>Select bearing</option>
+                  <option>--Start--</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="route-station">
+              <div class="route-position"><strong>Position 2</strong></div>
+              <div class="route-field">
+                <label for="route-station-2">Station</label>
+                <select id="route-station-2" name="route-station-2">
+                  <option value="" selected>Select station</option>
+                  <option>Station 01</option>
+                  <option>Station 02</option>
+                  <option>Station 03</option>
+                  <option>Station 04</option>
+                  <option>Station 05</option>
+                  <option>Station 06</option>
+                </select>
+              </div>
+              <div class="route-field">
+                <label for="route-bearing-2">Bearing from previous</label>
+                <select id="route-bearing-2" name="route-bearing-2">
+                  <option value="" selected>Select bearing</option>
+                  <option>000°</option>
+                  <option>090°</option>
+                  <option>180°</option>
+                  <option>270°</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="route-station">
+              <div class="route-position"><strong>Position 3</strong></div>
+              <div class="route-field">
+                <label for="route-station-3">Station</label>
+                <select id="route-station-3" name="route-station-3">
+                  <option value="" selected>Select station</option>
+                  <option>Station 01</option>
+                  <option>Station 02</option>
+                  <option>Station 03</option>
+                  <option>Station 04</option>
+                  <option>Station 05</option>
+                  <option>Station 06</option>
+                </select>
+              </div>
+              <div class="route-field">
+                <label for="route-bearing-3">Bearing from previous</label>
+                <select id="route-bearing-3" name="route-bearing-3">
+                  <option value="" selected>Select bearing</option>
+                  <option>000°</option>
+                  <option>090°</option>
+                  <option>180°</option>
+                  <option>270°</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="route-station">
+              <div class="route-position"><strong>Position 4</strong></div>
+              <div class="route-field">
+                <label for="route-station-4">Station</label>
+                <select id="route-station-4" name="route-station-4">
+                  <option value="" selected>Select station</option>
+                  <option>Station 01</option>
+                  <option>Station 02</option>
+                  <option>Station 03</option>
+                  <option>Station 04</option>
+                  <option>Station 05</option>
+                  <option>Station 06</option>
+                </select>
+              </div>
+              <div class="route-field">
+                <label for="route-bearing-4">Bearing from previous</label>
+                <select id="route-bearing-4" name="route-bearing-4">
+                  <option value="" selected>Select bearing</option>
+                  <option>000°</option>
+                  <option>090°</option>
+                  <option>180°</option>
+                  <option>270°</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="route-station">
+              <div class="route-position"><strong>Position 5</strong></div>
+              <div class="route-field">
+                <label for="route-station-5">Station</label>
+                <select id="route-station-5" name="route-station-5">
+                  <option value="" selected>Select station</option>
+                  <option>Station 01</option>
+                  <option>Station 02</option>
+                  <option>Station 03</option>
+                  <option>Station 04</option>
+                  <option>Station 05</option>
+                  <option>Station 06</option>
+                </select>
+              </div>
+              <div class="route-field">
+                <label for="route-bearing-5">Bearing from previous</label>
+                <select id="route-bearing-5" name="route-bearing-5">
+                  <option value="" selected>Select bearing</option>
+                  <option>000°</option>
+                  <option>090°</option>
+                  <option>180°</option>
+                  <option>270°</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="route-station">
+              <div class="route-position"><strong>Position 6</strong></div>
+              <div class="route-field">
+                <label for="route-station-6">Station</label>
+                <select id="route-station-6" name="route-station-6">
+                  <option value="" selected>Select station</option>
+                  <option>Station 01</option>
+                  <option>Station 02</option>
+                  <option>Station 03</option>
+                  <option>Station 04</option>
+                  <option>Station 05</option>
+                  <option>Station 06</option>
+                </select>
+              </div>
+              <div class="route-field">
+                <label for="route-bearing-6">Bearing from previous</label>
+                <select id="route-bearing-6" name="route-bearing-6">
+                  <option value="" selected>Select bearing</option>
+                  <option>000°</option>
+                  <option>090°</option>
+                  <option>180°</option>
+                  <option>270°</option>
+                </select>
+              </div>
+            </div>
+          </form>
+
+          <form class="sequence-survey trust-survey" aria-labelledby="trust-survey-title">
+            <h2 id="trust-survey-title">What can be trusted?</h2>
+            <p class="sequence-survey-intro">For each statement, decide whether it is supported, contradicted, or still unresolved by the recovered records.</p>
+
+            <div class="sequence-question">
+              <label for="trust-1">1. Station 06 is a duplicate of Station 05.</label>
+              <select id="trust-1" name="trust-1">
+                <option value="" selected>Select judgment</option>
+                <option>Supported</option>
+                <option>Contradicted</option>
+                <option>Unresolved</option>
+              </select>
+            </div>
+
+            <div class="sequence-question">
+              <label for="trust-2">2. The original field route ended at Station 05.</label>
+              <select id="trust-2" name="trust-2">
+                <option value="" selected>Select judgment</option>
+                <option>Supported</option>
+                <option>Contradicted</option>
+                <option>Unresolved</option>
+              </select>
+            </div>
+
+            <div class="sequence-question">
+              <label for="trust-3">3. The Society knew about the discrepancy before Revision B.</label>
+              <select id="trust-3" name="trust-3">
+                <option value="" selected>Select judgment</option>
+                <option>Supported</option>
+                <option>Contradicted</option>
+                <option>Unresolved</option>
+              </select>
+            </div>
+
+            <div class="sequence-question">
+              <label for="trust-4">4. The final two stations are separate locations.</label>
+              <select id="trust-4" name="trust-4">
+                <option value="" selected>Select judgment</option>
+                <option>Supported</option>
+                <option>Contradicted</option>
+                <option>Unresolved</option>
+              </select>
+            </div>
+
+            <div class="sequence-question">
+              <label for="trust-5">5. The official station numbering preserves the field sequence.</label>
+              <select id="trust-5" name="trust-5">
+                <option value="" selected>Select judgment</option>
+                <option>Supported</option>
+                <option>Contradicted</option>
+                <option>Unresolved</option>
+              </select>
+            </div>
+          </form>
+
+          <form class="sequence-survey missing-digit-survey" aria-labelledby="missing-digit-title">
+            <h2 id="missing-digit-title">The missing digit</h2>
+            <p class="sequence-survey-intro">The loose field slip says the overwritten number must be restored from the route—not the register.</p>
+
+            <div class="sequence-question">
+              <label for="missing-digit">Which station number belongs at the southern return?</label>
+              <select id="missing-digit" name="missing-digit">
+                <option value="" selected>Select station number</option>
+                <option>01</option>
+                <option>02</option>
+                <option>03</option>
+                <option>04</option>
+                <option>05</option>
+                <option>06</option>
+              </select>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <div class="crt-transition" id="crt-transition" aria-hidden="true">
+      <div class="matrix-loader" aria-label="Loading">01</div>
+      <div class="terminal-sequence" aria-live="assertive">
+        <div class="terminal-line" id="terminal-line-1"></div>
+        <div class="terminal-line" id="terminal-line-2"></div>
+        <div class="terminal-line" id="terminal-line-3"></div>
+        <div class="terminal-line" id="terminal-line-4"></div>
+        <div class="terminal-line" id="terminal-line-5"></div>
+        <span class="terminal-cursor" aria-hidden="true"></span>
+      </div>
+      <div class="authorization-title">AUTHORIZATION CODE: BURIED</div>
+    </div>
+
+    <script>
+      const archiveRecords = {
+        nova: [
+          {
+            title: 'THE DROSERA SURVEY',
+            kicker: 'Digital Archive — Restoration Notice',
+            record: 'DS-R-012-N',
+            classification: 'Restricted Field Materials',
+            status: 'Partially Reconstructed',
+            comparisonSymbol: 'Wither.png',
+            body: `
+              <p>The following materials were recovered from a damaged packet attributed to Elias Whitlock.</p>
+              <p>The packet concerns a southern transect surveyed in May 1931.</p>
+              <p>The records appear to describe a route containing six stations. The Society’s official index retains only five.</p>
+              <p>The recovered materials have not been arranged chronologically.</p>
+              <p class="record-label">Restoration instruction:</p>
+              <p>Establish the sequence of events before attempting to reconstruct the route.</p>
+              <p>Do not assume that the order of filing reflects the order of fieldwork.</p>
+              <p class="record-label">Archive notation:</p>
+              <p>A second, related packet has been recovered. Its contents have not yet been reconciled with this one.</p>
+            `,
+          },
+          {
+            title: 'SOUTHERN TRANSECT — OFFICIAL STATION REGISTER',
+            kicker: 'The Society for Regional Ecological Survey',
+            record: 'ST-31-04',
+            classification: 'Official Station Register',
+            status: 'Filed May 18, 1931',
+            body: `
+              <p class="record-label">Station register:</p>
+              <table class="record-table">
+                <thead>
+                  <tr><th>Station</th><th>Recorded feature</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>01</td><td>Sandy rise</td><td>Verified</td></tr>
+                  <tr><td>02</td><td>Pine stand</td><td>Verified</td></tr>
+                  <tr><td>03</td><td>Tributary junction</td><td>Verified</td></tr>
+                  <tr><td>04</td><td>Lowland crossing</td><td>Verified</td></tr>
+                  <tr><td>05</td><td>Western boundary</td><td>Verified</td></tr>
+                  <tr><td>06</td><td>Southern return</td><td>Duplicate</td></tr>
+                </tbody>
+              </table>
+              <p class="record-label">Supplementary notation:</p>
+              <p>Station numbers indicate the order in which entries were accepted into the Society’s register. They do not necessarily indicate the order in which the stations were visited.</p>
+              <p class="record-label">Handwritten note:</p>
+              <p>The official sequence has been retained for continuity with the original report.</p>
+              <p class="record-label">Additional notation, different handwriting:</p>
+              <p>There was no southern return.</p>
+              <p>The survey ended at the western boundary.</p>
+            `,
+          },
+          {
+            title: 'PRIVATE FIELD NOTES — E. WHITLOCK',
+            kicker: 'Southern Transect',
+            record: 'PFN-31-05-11',
+            classification: 'Private Field Notes',
+            status: 'Dated May 11, 1931',
+            body: `
+              <p>The Society has requested that I submit a final station register before the end of the month.</p>
+              <p>I have delayed doing so.</p>
+              <p>The route described in the official copy does not match the route I walked.</p>
+              <p>I have checked the bearings against my original notes and found no reasonable explanation for the discrepancy.</p>
+              <p>My field sequence was as follows:</p>
+              <table class="record-table">
+                <thead>
+                  <tr><th>Field order</th><th>Station</th><th>Observation</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>1</td><td>02</td><td>Pine stand</td></tr>
+                  <tr><td>2</td><td>01</td><td>Sandy rise</td></tr>
+                  <tr><td>3</td><td>03</td><td>Tributary junction</td></tr>
+                  <tr><td>4</td><td>04</td><td>Lowland crossing</td></tr>
+                  <tr><td>5</td><td>06</td><td>Southern return</td></tr>
+                  <tr><td>6</td><td>05</td><td>Western boundary</td></tr>
+                </tbody>
+              </table>
+              <p>The final two stations are troubling.</p>
+              <p>The official register places the western boundary before the southern return. My field notes place them in the opposite order.</p>
+              <p>I remember reaching the southern return before the western boundary.</p>
+              <p>I have no recollection of making a second approach.</p>
+              <p class="record-label">Margin note:</p>
+              <p>The route must be reconstructed from the observations, not the register.</p>
+            `,
+          },
+          {
+            title: 'THE SOCIETY FOR REGIONAL ECOLOGICAL SURVEY',
+            kicker: 'Correspondence — Fragment 2 of 3',
+            record: 'COR-31-05-14',
+            classification: 'Office Correspondence',
+            status: 'Received May 18, 1931',
+            body: `
+              <p><strong>To:</strong> E. Whitlock<br /><strong>From:</strong> Office of Field Records<br /><strong>Date:</strong> May 14, 1931</p>
+              <p>Mr. Whitlock,</p>
+              <p>Your revised station register has been received.</p>
+              <p>The office has noted a discrepancy between your field sequence and the sequence contained in the submitted report.</p>
+              <p>Please clarify the status of Station 06.</p>
+              <p>The register identifies it as the southern return, while the report concludes at Station 05.</p>
+              <p>We are unable to reconcile this difference with the accompanying map.</p>
+              <p>Until the discrepancy has been resolved, the office will retain the original station order.</p>
+              <p>Please do not submit additional revisions without first consulting the records department.</p>
+              <p class="record-label">Handwritten reply, date uncertain:</p>
+              <p>I have already clarified this.</p>
+              <p>The route in the report is not the route I walked.</p>
+              <p>You have retained the wrong sequence.</p>
+              <p class="record-label">Office notation:</p>
+              <p>Received by the office, May 18.</p>
+            `,
+          },
+          {
+            title: 'SURVEY INDEX — REVISION B',
+            kicker: 'Southern Transect',
+            record: 'SI-31-B',
+            classification: 'Revised Official Index',
+            status: 'Revision dated May 16, 1931',
+            body: `
+              <p>The following stations have been retained in the official record:</p>
+              <table class="record-table">
+                <thead>
+                  <tr><th>Official order</th><th>Station</th><th>Classification</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>01</td><td>01</td><td>Interior</td></tr>
+                  <tr><td>02</td><td>02</td><td>Interior</td></tr>
+                  <tr><td>03</td><td>03</td><td>Interior</td></tr>
+                  <tr><td>04</td><td>04</td><td>Interior</td></tr>
+                  <tr><td>05</td><td>05</td><td>Boundary</td></tr>
+                </tbody>
+              </table>
+              <p><strong>Station 06:</strong> Removed from active index.</p>
+              <p class="record-label">Reason for removal:</p>
+              <p>Duplicate entry.</p>
+              <p class="record-label">Handwritten note, presumed Whitlock:</p>
+              <p>Station 06 is not a duplicate.</p>
+              <p>It is the only station that explains the return route.</p>
+              <p class="record-label">Additional notation:</p>
+              <p>The original field sequence is not to be used in the final report.</p>
+            `,
+          },
+          {
+            title: 'FIELD RECONSTRUCTION SHEET',
+            kicker: 'Prepared by E. Whitlock',
+            record: 'FRS-31-05',
+            classification: 'Reconstruction Material',
+            status: 'Partially Recovered',
+            body: `
+              <p>The following sequence has been recovered from a damaged page.</p>
+              <p>Two entries are missing.</p>
+              <table class="record-table">
+                <thead>
+                  <tr><th>Position</th><th>Station</th><th>Bearing from previous station</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>1</td><td>02</td><td>—</td></tr>
+                  <tr><td>2</td><td>01</td><td>090°</td></tr>
+                  <tr><td>3</td><td>03</td><td>180°</td></tr>
+                  <tr><td>4</td><td>04</td><td>270°</td></tr>
+                  <tr><td>5</td><td>[missing]</td><td>[missing]</td></tr>
+                  <tr><td>6</td><td>[missing]</td><td>[missing]</td></tr>
+                </tbody>
+              </table>
+              <p class="record-label">Additional field notation:</p>
+              <p>The route cannot be completed using the official register.</p>
+              <p>The final two stations must be restored from the private field copy and supplementary measurements.</p>
+              <p class="record-label">Below the table:</p>
+              <p>“Do not reverse the route. The return was not a return to the beginning.”</p>
+            `,
+          },
+          {
+            title: 'UNDATED LOOSE NOTE',
+            kicker: 'Uncatalogued field material',
+            record: 'ULN-UNDATED',
+            classification: 'Private Note',
+            status: 'Date unknown',
+            body: `
+              <p>The office continues to treat the discrepancy as a matter of numbering.</p>
+              <p>It is not.</p>
+              <p>The numbering was changed after the fieldwork.</p>
+              <p>The fieldwork was completed before the register was submitted.</p>
+              <p>The register was revised after the correspondence was received.</p>
+              <p>The revised index was filed after the route had already been removed.</p>
+              <p>I have written this down because I no longer trust the order in which the papers have been returned to me.</p>
+              <p>There are two sequences:</p>
+              <p>The order in which I walked.</p>
+              <p>The order in which the Society recorded.</p>
+              <p>They are not the same.</p>
+              <p class="record-label">Below the text, written separately:</p>
+              <p>“Six stations. Five retained.”</p>
+            `,
+          },
+          {
+            title: 'ARCHIVE ANNOTATION — N.',
+            kicker: 'Supplementary archive material',
+            record: 'AA-N-001',
+            classification: 'Unresolved Annotation',
+            status: 'Undated',
+            body: `
+              <p>The documents do not agree on the final two stations.</p>
+              <p>The private field copy places Station 06 before Station 05.</p>
+              <p>The official register places Station 05 before Station 06.</p>
+              <p>The revised index removes Station 06 entirely.</p>
+              <p>The correspondence confirms that the discrepancy was known before the revision was filed.</p>
+              <p>The route reconstruction confirms that the final two entries cannot be restored from the official register alone.</p>
+              <p class="record-label">Unresolved question:</p>
+              <p>If Station 06 was a duplicate, why did its removal change the route?</p>
+              <figure class="archive-symbol">
+                <img src="Path.png" alt="Nova's symbol etched into the archive paper" />
+              </figure>
+            `,
+          },
+        ],
+        connor: [
+          {
+            title: 'THE DROSERA SURVEY',
+            kicker: 'Digital Archive — Restoration Notice',
+            record: 'DS-R-012-C',
+            classification: 'Restricted Field Materials',
+            status: 'Partially Reconstructed',
+            body: `
+              <p>This packet contains supplementary records attributed to Elias Whitlock.</p>
+              <p>The documents appear to concern the same southern transect described in the primary archive packet.</p>
+              <p>Several entries differ from the previously recovered materials.</p>
+              <p>The following items have been identified:</p>
+              <ul>
+                <li>One supplementary field sheet</li>
+                <li>One compass and bearing record</li>
+                <li>One correspondence fragment</li>
+                <li>One damaged station diagram</li>
+                <li>One handwritten correction</li>
+              </ul>
+              <p class="record-label">Restoration instruction:</p>
+              <p>Do not discard a discrepancy merely because another document appears more complete.</p>
+              <p>A complete record may still be incorrect.</p>
+              <p class="record-label">Archive notation:</p>
+              <p>The origin of this packet remains undetermined.</p>
+            `,
+          },
+          {
+            title: 'SOUTHERN TRANSECT — SUPPLEMENTARY FIELD SHEET',
+            kicker: 'E. Whitlock',
+            record: 'SFS-31-05-12',
+            classification: 'Supplementary Field Record',
+            status: 'Dated May 12, 1931',
+            body: `
+              <p>The following notes were omitted from the submitted register.</p>
+              <p>They refer to the six stations identified during the southern transect.</p>
+              <table class="record-table">
+                <thead>
+                  <tr><th>Station</th><th>Ground description</th><th>Field remark</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>01</td><td>Sandy rise</td><td>Ground ascends from the eastern approach</td></tr>
+                  <tr><td>02</td><td>Pine stand</td><td>Dense canopy; dry ground</td></tr>
+                  <tr><td>03</td><td>Tributary junction</td><td>Two channels meet</td></tr>
+                  <tr><td>04</td><td>Lowland crossing</td><td>Ground descends toward the water</td></tr>
+                  <tr><td>05</td><td>Western boundary</td><td>Trail terminates at a marked boundary</td></tr>
+                  <tr><td>06</td><td>Southern return</td><td>Ground rises beyond the lowland</td></tr>
+                </tbody>
+              </table>
+              <p class="record-label">Additional observation:</p>
+              <p>Station 06 cannot be substituted for Station 05.</p>
+              <p>The two locations are separated by a change in terrain and a distinct change in the direction of travel.</p>
+              <p class="record-label">Handwritten note:</p>
+              <p>The Society’s register treats the stations as entries.</p>
+              <p>They must instead be treated as places.</p>
+            `,
+          },
+          {
+            title: 'FIELD INSTRUMENT RECORD',
+            kicker: 'Compass observations — Southern Transect',
+            record: 'FIR-31-05-12',
+            classification: 'Compass and Bearing Record',
+            status: 'Dated May 12, 1931',
+            body: `
+              <p><strong>Surveyor:</strong> E. Whitlock</p>
+              <p><strong>Date:</strong> May 12, 1931</p>
+              <p>The following bearings were recorded during the field survey.</p>
+              <p>Bearings are magnetic and were not corrected for declination.</p>
+              <table class="record-table">
+                <thead>
+                  <tr><th>From station</th><th>To station</th><th>Bearing</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>02</td><td>01</td><td>090°</td></tr>
+                  <tr><td>01</td><td>03</td><td>180°</td></tr>
+                  <tr><td>03</td><td>04</td><td>270°</td></tr>
+                  <tr><td>04</td><td>06</td><td>000°</td></tr>
+                  <tr><td>06</td><td>05</td><td>090°</td></tr>
+                </tbody>
+              </table>
+              <p class="record-label">Instrument note:</p>
+              <p>The compass was checked against the original field orientation before the final two observations.</p>
+              <p>No instrument fault was recorded.</p>
+              <p class="record-label">Margin note:</p>
+              <p>The last bearing is not a continuation of the previous route.</p>
+              <p>It is a correction to the route as submitted.</p>
+            `,
+          },
+          {
+            title: 'SOUTHERN TRANSECT — FIELD DIAGRAM',
+            kicker: 'Recovered fragment',
+            record: 'SFD-31-05',
+            classification: 'Damaged Station Diagram',
+            status: 'Partially Recovered',
+            body: `
+              <p><strong>Orientation:</strong> North at top</p>
+              <p>The following relationships were preserved in the damaged diagram:</p>
+              <ul>
+                <li>Station 02 lies west of Station 01.</li>
+                <li>Station 03 lies south of Station 01.</li>
+                <li>Station 04 lies west of Station 03.</li>
+                <li>Station 06 lies north of Station 04.</li>
+                <li>Station 05 lies east of Station 06.</li>
+              </ul>
+              <p class="record-label">Diagram annotation:</p>
+              <p>The southern return was not reached by retracing the route to the beginning.</p>
+              <p class="record-label">Second annotation, partially legible:</p>
+              <p>“Do not join the final line to the first station.”</p>
+            `,
+          },
+          {
+            title: 'THE SOCIETY FOR REGIONAL ECOLOGICAL SURVEY',
+            kicker: 'Correspondence — Fragment 3 of 3',
+            record: 'COR-31-05-17',
+            classification: 'Office Correspondence',
+            status: 'Received May 19, 1931',
+            body: `
+              <p><strong>To:</strong> E. Whitlock<br /><strong>From:</strong> Office of Field Records<br /><strong>Date:</strong> May 17, 1931</p>
+              <p>Mr. Whitlock,</p>
+              <p>Your supplementary measurements have been received.</p>
+              <p>The office cannot accept the proposed correction to the southern transect.</p>
+              <p>The official register is considered complete.</p>
+              <p>The inclusion of Station 06 would require a revision of the submitted route and the associated station index.</p>
+              <p>Please confirm whether Station 06 represents a separate observation point or a duplicate of the western boundary.</p>
+              <p class="record-label">Handwritten reply:</p>
+              <p>It is separate.</p>
+              <p>I have already supplied the measurements that distinguish it.</p>
+              <p>The route cannot be reconstructed if the two stations are treated as one.</p>
+              <p class="record-label">Office notation:</p>
+              <p>Reply received May 19.</p>
+            `,
+          },
+          {
+            title: 'LOOSE FIELD SLIP',
+            kicker: 'No date recorded',
+            record: 'LFS-UNDATED-C',
+            classification: 'Loose Field Material',
+            status: 'Date unknown',
+            body: `
+              <p>I have examined the register again.</p>
+              <p>The number beside the southern return has been written over.</p>
+              <p>The original digit is still visible beneath the correction.</p>
+              <p>It was not a six.</p>
+              <p>I cannot determine whether the alteration was made before or after the report reached the office.</p>
+              <p>The station itself has not moved.</p>
+              <p>Only its number has changed.</p>
+              <p class="record-label">Below the entry, in a different hand:</p>
+              <p>“Do not restore the digit from the register. Restore it from the route.”</p>
+            `,
+          },
+          {
+            title: 'ARCHIVE ANNOTATION — C.',
+            kicker: 'Supplementary archive material',
+            record: 'AA-C-001',
+            classification: 'Unresolved Annotation',
+            status: 'Undated',
+            body: `
+              <p>The supplementary field sheet confirms that Stations 05 and 06 are separate locations.</p>
+              <p>The bearing record places Station 06 between Station 04 and Station 05.</p>
+              <p>The damaged diagram confirms that the final line does not return to the first station.</p>
+              <p>The correspondence establishes that Whitlock disputed the Society’s treatment of Station 06.</p>
+              <p>The loose slip suggests that a station number was altered, but does not establish when.</p>
+              <p class="record-label">Unresolved questions:</p>
+              <ul>
+                <li>Which station number was overwritten?</li>
+                <li>Why does the official sequence omit a separate location?</li>
+                <li>Does the corrected route agree with the private field copy?</li>
+              </ul>
+              <figure class="archive-symbol">
+                <img src="Wither.png" alt="Wither symbol etched into the archive paper" />
+              </figure>
+            `,
+          },
+        ],
+      };
+
+      const recordStatus = document.getElementById('record-status');
+      const recordPaper = document.getElementById('record-paper');
+      const recordCounter = document.getElementById('record-counter');
+      const previousRecord = document.getElementById('previous-record');
+      const nextRecord = document.getElementById('next-record');
+      const crtTransition = document.getElementById('crt-transition');
+      const terminalLines = [1, 2, 3, 4, 5].map(number => document.getElementById(`terminal-line-${number}`));
+      const expectedSurveyAnswers = {
+        'sequence-1': 'May 11',
+        'sequence-2': 'May 12',
+        'sequence-3': 'May 14',
+        'sequence-4': 'May 16',
+        'sequence-5': 'May 18',
+        'sequence-6': 'May 19',
+        'route-station-1': 'Station 02',
+        'route-bearing-1': '--Start--',
+        'route-station-2': 'Station 01',
+        'route-bearing-2': '090°',
+        'route-station-3': 'Station 03',
+        'route-bearing-3': '180°',
+        'route-station-4': 'Station 04',
+        'route-bearing-4': '270°',
+        'route-station-5': 'Station 06',
+        'route-bearing-5': '000°',
+        'route-station-6': 'Station 05',
+        'route-bearing-6': '090°',
+        'trust-1': 'Contradicted',
+        'trust-2': 'Supported',
+        'trust-3': 'Supported',
+        'trust-4': 'Supported',
+        'trust-5': 'Contradicted',
+        'missing-digit': '06',
+      };
+      let transitionStarted = false;
+      let currentRecords = [];
+      let currentIndex = 0;
+
+      const wait = duration => new Promise(resolve => window.setTimeout(resolve, duration));
+
+      async function typeText(element, text, speed = 42) {
+        for (const character of text) {
+          element.textContent += character;
+          await wait(speed);
+        }
+      }
+
+      async function eraseText(element, speed = 55) {
+        while (element.textContent) {
+          element.textContent = element.textContent.slice(0, -1);
+          await wait(speed);
+        }
+      }
+
+      async function runTerminalSequence() {
+        crtTransition.classList.add('terminal-mode');
+        await typeText(terminalLines[0], '> ACCESS FORBIDDEN');
+        await wait(2000);
+        await eraseText(terminalLines[0]);
+        await typeText(terminalLines[0], '> ACCESS GRANTED');
+        await wait(350);
+        await typeText(terminalLines[2], '> indexing residue // sector 00:00:06');
+        await wait(250);
+        await typeText(terminalLines[3], '> witness trail detected... do not look back');
+        await wait(250);
+        await typeText(terminalLines[4], '> archive door opened');
+        await wait(700);
+        unlockCemeteryCorrespondence();
+        crtTransition.classList.add('show-authorization');
+        await wait(3000);
+        window.location.href = 'index.html';
+      }
+
+      function unlockCemeteryCorrespondence() {
+        let unlocked = [];
+        try {
+          unlocked = JSON.parse(museumAuth.getProgress('museum-archive-unlocked', '[]'));
+        } catch (error) {
+          unlocked = [];
+        }
+
+        if (!unlocked.includes('cemeteryCorrespondence')) {
+          unlocked.push('cemeteryCorrespondence');
+          museumAuth.setProgress('museum-archive-unlocked', JSON.stringify(unlocked));
+        }
+      }
+
+      function checkSurveyCompletion() {
+        if (transitionStarted) return;
+
+        const isComplete = Object.entries(expectedSurveyAnswers).every(([id, answer]) => {
+          return document.getElementById(id).value === answer;
+        });
+
+        if (isComplete) {
+          transitionStarted = true;
+          crtTransition.classList.add('is-active');
+          crtTransition.setAttribute('aria-hidden', 'false');
+          window.setTimeout(runTerminalSequence, 5000);
+        }
+      }
+
+      function renderRecord() {
+        const record = currentRecords[currentIndex];
+        if (!record) {
+          recordStatus.textContent = 'No records available for this research profile.';
+          recordPaper.classList.remove('has-comparison');
+          recordPaper.innerHTML = '<h2>Archive Unavailable</h2><p class="record-kicker">No recovered records have been assigned.</p>';
+          recordCounter.textContent = '0 / 0';
+          previousRecord.disabled = true;
+          nextRecord.disabled = true;
+          return;
+        }
+
+        recordStatus.textContent = 'Recovered collection // Handwritten record';
+        recordPaper.classList.toggle('has-comparison', Boolean(record.comparisonSymbol));
+        recordPaper.innerHTML = `
+          ${record.comparisonSymbol ? `
+            <div class="comparison-archive">
+              <span>Comparison Archive:</span>
+              <img src="${record.comparisonSymbol}" alt="Comparison archive symbol" />
+            </div>
+          ` : ''}
+          <h2>${record.title}</h2>
+          <p class="record-kicker">${record.kicker}</p>
+          <div class="record-meta">
+            <div><strong>Record:</strong> ${record.record}</div>
+            <div><strong>Classification:</strong> ${record.classification}</div>
+            <div><strong>Status:</strong> ${record.status}</div>
+          </div>
+          <div class="record-body">${record.body}</div>
+        `;
+        renderTransparentSymbols();
+        recordCounter.textContent = `${currentIndex + 1} / ${currentRecords.length}`;
+        previousRecord.disabled = currentIndex === 0;
+        nextRecord.disabled = currentIndex === currentRecords.length - 1;
+      }
+
+      function renderTransparentSymbols() {
+        recordPaper.querySelectorAll('.archive-symbol img, .comparison-archive img').forEach(symbolImage => {
+          symbolImage.addEventListener('load', () => {
+          const canvas = document.createElement('canvas');
+          const context = canvas.getContext('2d', { willReadFrequently: true });
+          canvas.width = symbolImage.naturalWidth;
+          canvas.height = symbolImage.naturalHeight;
+          context.drawImage(symbolImage, 0, 0);
+
+          const image = context.getImageData(0, 0, canvas.width, canvas.height);
+          for (let index = 0; index < image.data.length; index += 4) {
+              const luminance = (image.data[index] + image.data[index + 1] + image.data[index + 2]) / 3;
+              const darkness = Math.max(0, 245 - luminance);
+              image.data[index] = 51;
+              image.data[index + 1] = 39;
+              image.data[index + 2] = 28;
+              image.data[index + 3] = Math.min(255, darkness * 3);
+          }
+
+          context.putImageData(image, 0, 0);
+          canvas.className = 'archive-symbol-image';
+          canvas.setAttribute('role', 'img');
+          canvas.setAttribute('aria-label', symbolImage.alt);
+          if (symbolImage.closest('.comparison-archive')) canvas.className = 'comparison-symbol-image';
+          symbolImage.replaceWith(canvas);
+          }, { once: true });
+
+          if (symbolImage.complete) symbolImage.dispatchEvent(new Event('load'));
+        });
+      }
+
+      function turnRecord(direction) {
+        const nextIndex = currentIndex + direction;
+        if (nextIndex < 0 || nextIndex >= currentRecords.length) return;
+        currentIndex = nextIndex;
+        renderRecord();
+      }
+
+      function loadResearcherRecords() {
+        const researcher = museumAuth.getUser();
+        currentRecords = archiveRecords[researcher] || [];
+        currentIndex = 0;
+        renderRecord();
+      }
+
+      previousRecord.addEventListener('click', () => {
+        if (currentIndex > 0) {
+          currentIndex -= 1;
+          renderRecord();
+        }
+      });
+
+      nextRecord.addEventListener('click', () => {
+        if (currentIndex < currentRecords.length - 1) {
+          currentIndex += 1;
+          renderRecord();
+        }
+      });
+
+      Object.keys(expectedSurveyAnswers).forEach(id => {
+        document.getElementById(id).addEventListener('change', checkSurveyCompletion);
+      });
+
+      loadResearcherRecords();
+      window.addEventListener('museum-login', loadResearcherRecords);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Soil Analysis Report | The Drosera Survey</title>
+    <script src="auth.js"></script>
+    <style>
+      :root {
+        --bg: #060b08;
+        --panel: rgba(16, 24, 20, 0.92);
+        --line: rgba(185, 163, 114, 0.35);
+        --text: #f1e7cf;
+        --muted: #8e998e;
+        --accent: #c9a96d;
+        --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        padding: 28px;
+        color: var(--text);
+        font-family: "Georgia", "Times New Roman", serif;
+        background:
+          radial-gradient(circle at top left, rgba(123, 139, 99, 0.18), transparent 22%),
+          linear-gradient(135deg, #040705 0%, #0b140f 45%, #050806 100%);
+      }
+
+      .page {
+        max-width: 1200px;
+        margin: 0 auto;
+        border: 1px solid var(--line);
+        background: linear-gradient(180deg, rgba(10, 16, 13, 0.96), rgba(8, 12, 10, 0.98));
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .hero {
+        padding: 32px 36px 20px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .eyebrow {
+        margin-bottom: 10px;
+        color: var(--accent);
+        font-size: 0.78rem;
+        letter-spacing: 0.4em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: clamp(1.8rem, 2.8vw, 2.4rem);
+        letter-spacing: 0.04em;
+      }
+
+      .subtitle {
+        max-width: 760px;
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+
+      .back-link {
+        display: inline-block;
+        margin: 16px 36px 0;
+        color: var(--accent);
+        text-decoration: none;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        font-size: 0.82rem;
+      }
+
+      .report-layout {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 24px;
+        padding: 24px 36px 36px;
+      }
+
+      .report-panel {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        padding: 20px;
+      }
+
+      .entry-title {
+        margin: 0 0 10px;
+        font-size: 1rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+
+      .entry-meta {
+        color: var(--muted);
+        font-size: 0.92rem;
+        margin-bottom: 18px;
+        white-space: pre-line;
+      }
+
+      .archive-reference {
+        display: inline-block;
+        margin: 8px 0 18px;
+        padding: 10px 14px;
+        border: 1px solid rgba(185, 163, 114, 0.28);
+        background: rgba(185, 163, 114, 0.12);
+        color: var(--text);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        font-size: 0.84rem;
+      }
+
+      .entry-body {
+        color: var(--text);
+        line-height: 1.8;
+        font-size: 0.98rem;
+        white-space: pre-line;
+      }
+
+      .analysis-table-wrap {
+        margin-top: 22px;
+        border: 1px solid rgba(185, 163, 114, 0.28);
+        background: rgba(6, 10, 8, 0.7);
+        overflow-x: auto;
+      }
+
+      .analysis-table {
+        width: 100%;
+        border-collapse: collapse;
+        color: var(--text);
+        font-size: 0.9rem;
+      }
+
+      .analysis-table th,
+      .analysis-table td {
+        padding: 12px 14px;
+        border: 1px solid rgba(185, 163, 114, 0.22);
+        text-align: left;
+        vertical-align: top;
+      }
+
+      .analysis-table thead th {
+        background: rgba(185, 163, 114, 0.12);
+        color: var(--accent);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-size: 0.72rem;
+      }
+
+      .analysis-table tbody tr:nth-child(even) {
+        background: rgba(255, 255, 255, 0.02);
+      }
+
+      .analysis-table tbody tr {
+        cursor: pointer;
+        transition: background 0.2s ease, border-color 0.2s ease;
+      }
+
+      .analysis-table tbody tr:hover {
+        background: rgba(185, 163, 114, 0.08);
+      }
+
+      .analysis-table tbody tr.selected {
+        background: rgba(126, 255, 147, 0.08);
+        box-shadow: inset 0 0 0 1px rgba(126, 255, 147, 0.25);
+      }
+
+      .analysis-table tbody tr.flagged {
+        background: rgba(223, 143, 118, 0.12);
+        box-shadow: inset 0 0 0 1px rgba(223, 143, 118, 0.28);
+      }
+
+      .sticky-note {
+        position: sticky;
+        top: 24px;
+        align-self: start;
+        margin-left: auto;
+        width: min(100%, 220px);
+        padding: 18px 16px 14px;
+        background:
+          linear-gradient(180deg, rgba(236, 220, 170, 0.98), rgba(214, 192, 124, 0.92)),
+          repeating-linear-gradient(
+            0deg,
+            rgba(80, 64, 39, 0.03) 0,
+            rgba(80, 64, 39, 0.03) 1px,
+            transparent 1px,
+            transparent 4px
+          );
+        border: 1px solid rgba(82, 61, 28, 0.35);
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+        color: #2c261f;
+        transform: rotate(1.8deg);
+        font-family: "Comic Sans MS", "Bradley Hand", cursive;
+        line-height: 1.5;
+        filter: saturate(0.9) contrast(1.05);
+      }
+
+      .sticky-note::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 16px;
+        width: 20px;
+        height: 20px;
+        background: rgba(145, 118, 64, 0.18);
+        clip-path: polygon(0 0, 100% 0, 100% 100%);
+      }
+
+      .sticky-note::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.08);
+        mix-blend-mode: soft-light;
+        pointer-events: none;
+      }
+
+      .sticky-note strong {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 0.8rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .sticky-note p {
+        margin: 0 0 8px;
+        font-size: 0.92rem;
+      }
+
+      .sticky-note p:last-child {
+        margin-bottom: 0;
+      }
+
+      .reference-panel {
+        margin-top: 18px;
+        padding: 18px 16px;
+        border: 1px solid rgba(185, 163, 114, 0.28);
+        background: rgba(8, 12, 10, 0.88);
+        color: var(--text);
+      }
+
+      .reference-panel h3 {
+        margin: 0 0 12px;
+        color: var(--accent);
+        font-size: 0.8rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      .reference-panel h4 {
+        margin: 0 0 12px;
+        font-size: 1.1rem;
+        color: var(--text);
+      }
+
+      .reference-panel p,
+      .reference-panel li {
+        font-size: 0.9rem;
+        line-height: 1.7;
+        color: var(--text);
+      }
+
+      .reference-panel ul {
+        margin: 10px 0 0 18px;
+        padding: 0;
+      }
+
+      .reference-panel li {
+        margin-bottom: 6px;
+      }
+
+      .typed-panel {
+        margin-top: 18px;
+        padding: 18px 16px;
+        border: 1px solid rgba(185, 163, 114, 0.28);
+        background: rgba(8, 12, 10, 0.9);
+        box-shadow: inset 0 0 0 1px rgba(185, 163, 114, 0.08);
+        opacity: 0;
+        max-height: 0;
+        overflow: hidden;
+        transition: opacity 0.25s ease, max-height 0.4s ease;
+      }
+
+      .typed-panel.visible {
+        opacity: 1;
+        max-height: 900px;
+      }
+
+      .typed-panel-header {
+        margin: 0 0 12px;
+        color: var(--accent);
+        font-size: 0.7rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      .typed-memo {
+        min-height: 220px;
+        white-space: pre-line;
+        color: var(--text);
+        line-height: 1.8;
+        font-size: 0.96rem;
+      }
+
+      .rootline {
+        display: none;
+        position: relative;
+        margin-top: 22px;
+        color: #42ff88;
+        font-family: "Lucida Console", "Courier New", monospace;
+        font-size: 1.05rem;
+        font-weight: 900;
+        letter-spacing: 0.18em;
+        text-shadow: 0 0 4px rgba(66, 255, 136, 0.65), 2px 0 #0a6;
+        -webkit-font-smoothing: none;
+      }
+
+      .rootline.visible {
+        display: block;
+        animation: rootline-corrupt 0.9s steps(2, end) 6;
+      }
+
+      .rootline.visible::before,
+      .rootline.visible::after {
+        content: attr(data-text);
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      .rootline.visible::before {
+        color: #b6ffcf;
+        opacity: 0.7;
+        clip-path: inset(0 0 58% 0);
+        transform: translate(-2px, 1px);
+        animation: rootline-slice 0.22s steps(2, end) infinite;
+      }
+
+      .rootline.visible::after {
+        color: #00b85a;
+        opacity: 0.7;
+        clip-path: inset(58% 0 0 0);
+        transform: translate(2px, -1px);
+        animation: rootline-slice 0.18s steps(2, end) infinite reverse;
+      }
+
+      @keyframes rootline-corrupt {
+        0%, 100% { opacity: 1; transform: translate(0); }
+        20% { opacity: 0.75; transform: translate(-2px, 1px) skewX(-5deg); }
+        40% { opacity: 1; transform: translate(2px, -1px) skewX(4deg); }
+        60% { opacity: 0.85; transform: translate(-1px, 0) scaleX(1.02); }
+        80% { opacity: 1; transform: translate(1px, 1px); }
+      }
+
+      @keyframes rootline-slice {
+        0%, 100% { clip-path: inset(0 0 58% 0); }
+        50% { clip-path: inset(18% 0 32% 0); }
+      }
+
+      .stop-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        place-items: center;
+        background: rgba(0, 0, 0, 0.82);
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .stop-overlay.visible {
+        opacity: 1;
+        animation: stop-flash 0.9s steps(2, end) 2;
+      }
+
+      .stop-text {
+        color: #fff;
+        font-family: "Lucida Console", "Courier New", monospace;
+        font-size: clamp(4rem, 18vw, 12rem);
+        font-weight: 900;
+        letter-spacing: 0.12em;
+        line-height: 1;
+        -webkit-text-stroke: 3px #fff;
+        text-shadow: 5px 0 #fff, -5px 0 #fff, 0 5px #fff, 0 -5px #fff;
+        image-rendering: pixelated;
+        text-rendering: geometricPrecision;
+        -webkit-font-smoothing: none;
+        animation: stop-shake 0.08s steps(2, end) infinite;
+      }
+
+      @keyframes stop-flash {
+        0%, 100% { opacity: 1; }
+        35% { opacity: 0.2; }
+        50% { opacity: 1; }
+        70% { opacity: 0.35; }
+      }
+
+      @keyframes stop-shake {
+        0% { transform: translate(0, 0); }
+        25% { transform: translate(-7px, 4px); }
+        50% { transform: translate(6px, -3px); }
+        75% { transform: translate(-3px, -5px); }
+        100% { transform: translate(5px, 3px); }
+      }
+
+      .sample-hover-panel {
+        position: fixed;
+        z-index: 30;
+        min-width: 180px;
+        max-width: 220px;
+        padding: 10px 12px;
+        border: 1px solid rgba(185, 163, 114, 0.35);
+        background: rgba(8, 12, 10, 0.96);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+        color: var(--text);
+        display: none;
+        pointer-events: auto;
+      }
+
+      .sample-hover-panel.visible {
+        display: block;
+      }
+
+      .sample-hover-panel .hover-title {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--accent);
+        font-size: 0.7rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .sample-hover-panel .hover-tip {
+        display: block;
+        color: var(--text);
+        font-size: 0.76rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      @media (max-width: 840px) {
+        body { padding: 12px; }
+        .hero, .back-link, .report-layout { padding-left: 18px; padding-right: 18px; }
+        .report-layout { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <section class="hero">
+        <div class="eyebrow">Soil Archive</div>
+        <h1>Soil Analysis Report</h1>
+        <p class="subtitle">
+          Laboratory analysis of recovered soil samples.
+        </p>
+      </section>
+
+      <a class="back-link" href="index.html">← Return to Archive</a>
+
+      <section class="report-layout">
+        <div class="report-panel">
+          <h2 class="entry-title">SOUTHERN BOTANICAL SOCIETY</h2>
+          <div class="entry-meta">SOIL ANALYSIS REPORT
+
+Expedition: The Drosera Survey
+
+Report No.: L-006
+
+Submitted by: E. Whitlock
+
+Date received: May 2, 1931
+
+Purpose: Comparative analysis of soil cores collected along the southern transect.</div>
+          <div class="archive-reference">Archive Reference: DS-S-017</div>
+          <div class="entry-body">
+LABORATORY OBSERVATIONS
+
+The submitted specimens were examined for moisture content, organic matter, mineral composition, and visible root material.
+
+Several specimens exhibit similarities inconsistent with their recorded collection environments. All sample labels were checked against the original field register. No clerical discrepancies were found.</div>
+
+          <div class="analysis-table-wrap">
+            <table class="analysis-table">
+              <thead>
+                <tr>
+                  <th>Sample ID</th>
+                  <th>Recorded habitat</th>
+                  <th>Moisture</th>
+                  <th>Organic matter</th>
+                  <th>Root material</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-sample="S-03" data-habitat="Sandy clearing" data-moisture="8" data-organic="2" data-root="None">
+                  <td>S-03</td>
+                  <td>Sandy clearing</td>
+                  <td>8%</td>
+                  <td>2%</td>
+                  <td>None</td>
+                </tr>
+                <tr data-sample="S-07" data-habitat="Wetland edge" data-moisture="72" data-organic="18" data-root="Fine">
+                  <td>S-07</td>
+                  <td>Wetland edge</td>
+                  <td>72%</td>
+                  <td>18%</td>
+                  <td>Fine</td>
+                </tr>
+                <tr data-sample="S-11" data-habitat="Pine stand" data-moisture="19" data-organic="7" data-root="Coarse">
+                  <td>S-11</td>
+                  <td>Pine stand</td>
+                  <td>19%</td>
+                  <td>7%</td>
+                  <td>Coarse</td>
+                </tr>
+                <tr data-sample="S-14" data-habitat="Dry meadow" data-moisture="11" data-organic="3" data-root="None">
+                  <td>S-14</td>
+                  <td>Dry meadow</td>
+                  <td>11%</td>
+                  <td>3%</td>
+                  <td>None</td>
+                </tr>
+                <tr data-sample="S-18" data-habitat="Wetland edge" data-moisture="68" data-organic="17" data-root="Fine">
+                  <td>S-18</td>
+                  <td>Wetland edge</td>
+                  <td>68%</td>
+                  <td>17%</td>
+                  <td>Fine</td>
+                </tr>
+                <tr data-sample="S-21" data-habitat="Sandy clearing" data-moisture="71" data-organic="18" data-root="Fine">
+                  <td>S-21</td>
+                  <td>Sandy clearing</td>
+                  <td>71%</td>
+                  <td>18%</td>
+                  <td>Fine</td>
+                </tr>
+                <tr data-sample="S-24" data-habitat="Pine stand" data-moisture="20" data-organic="8" data-root="Coarse">
+                  <td>S-24</td>
+                  <td>Pine stand</td>
+                  <td>20%</td>
+                  <td>8%</td>
+                  <td>Coarse</td>
+                </tr>
+                <tr data-sample="S-27" data-habitat="Marker 12" data-moisture="10" data-organic="18" data-root="Unidentified">
+                  <td>S-27</td>
+                  <td>Marker 12</td>
+                  <td>10%</td>
+                  <td>18%</td>
+                  <td>Unidentified</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <aside class="typed-panel" id="typed-panel" aria-live="polite">
+            <h3 class="typed-panel-header">Recovered Fragment</h3>
+            <div class="typed-memo" id="typed-memo"></div>
+            <div class="rootline" id="rootline" data-text=""></div>
+          </aside>
+        </div>
+
+        <div class="report-panel">
+          <aside class="sticky-note" aria-label="Handwritten note">
+            <strong>Note</strong>
+            <p>The samples from Stations 07 and 18 are consistent with the expected wetland profile.</p>
+            <p>Stations 11 and 24 likewise agree with the pine-stand reference.</p>
+            <p>The remaining specimens require comparison against the original habitat notes.</p>
+            <p>Do not assume that a correct label guarantees a correct sample.</p>
+          </aside>
+
+          <aside class="reference-panel" aria-label="Field reference extract">
+            <h3>FIELD REFERENCE — EXTRACT</h3>
+            <h4>Expected Soil Conditions</h4>
+            <p>Transcribed from Field Journal I, with laboratory annotations.</p>
+
+            <p><strong>Sandy clearing</strong></p>
+            <ul>
+              <li>Moisture: generally below 15%</li>
+              <li>Organic matter: low</li>
+              <li>Root material: sparse or absent</li>
+            </ul>
+
+            <p><strong>Wetland edge</strong></p>
+            <ul>
+              <li>Moisture: generally above 60%</li>
+              <li>Organic matter: moderate to high</li>
+              <li>Root material: fine, fibrous</li>
+            </ul>
+
+            <p><strong>Pine stand</strong></p>
+            <ul>
+              <li>Moisture: generally 15–30%</li>
+              <li>Organic matter: moderate</li>
+              <li>Root material: coarse, woody</li>
+            </ul>
+
+            <p><strong>Dry meadow</strong></p>
+            <ul>
+              <li>Moisture: generally below 20%</li>
+              <li>Organic matter: low</li>
+              <li>Root material: sparse or absent</li>
+            </ul>
+
+            <p><strong>Marker 12</strong></p>
+            <ul>
+              <li>Recorded as a dry, sandy site.</li>
+              <li>No unusual botanical growth was documented in the original field notes.</li>
+              <li>Soil profile expected to resemble the sandy clearing.</li>
+            </ul>
+          </aside>
+
+        </div>
+      </section>
+    </div>
+
+    <div class="sample-hover-panel" id="sample-hover-panel" aria-live="polite">
+      <span class="hover-title">Sample</span>
+      <span class="hover-tip">Flag as anomalous</span>
+    </div>
+
+    <div class="stop-overlay" id="stop-overlay" aria-hidden="true">
+      <div class="stop-text">STOP</div>
+    </div>
+
+    <script>
+      const sampleRows = Array.from(document.querySelectorAll('[data-sample]'));
+      const hoverPanel = document.getElementById('sample-hover-panel');
+      const typedPanel = document.getElementById('typed-panel');
+      const typedMemo = document.getElementById('typed-memo');
+      const rootline = document.getElementById('rootline');
+      const stopOverlay = document.getElementById('stop-overlay');
+      const correctAnomalies = new Set(['S-21', 'S-27']);
+      const memoText = `ARCHIVE RESTORATION — DS-L-007
+
+PRIVATE LABORATORY MEMORANDUM
+
+Recovered from the papers of Elias Whitlock. Date uncertain.
+
+“The samples have been checked against the collection register twice.
+
+The labels are correct.
+
+Accession MO-31-BOT-003 arrived sealed inside the biological evidence packet with the burial sample. The packet seal was intact on receipt. The wetland fragment was logged separately before the burial material entered processing.
+
+Observation 13 identifies the same accession in the field register. It should be treated as a botanical comparison sample, not as grave soil: no soil transfer was documented on the fragment when the packet was opened.
+
+The root fibers found in the southern clearing are indistinguishable from those recovered at Marker 12. The same material appears in the wetland specimens, though no continuous growth has been observed between the sites.
+
+I had believed the markers were arranged across the land.
+
+I am no longer certain that is the correct interpretation.”`;
+      const rootlineText = 'authorization code: rootline';
+      let memoTimer = null;
+      let stopTimer = null;
+  let rootlineTimer = null;
+      let selectedSample = null;
+      let flaggedSamples = new Set();
+
+      function clearMemoTyping() {
+        if (memoTimer) {
+          clearTimeout(memoTimer);
+          memoTimer = null;
+        }
+      }
+
+      function clearStopReveal() {
+        if (stopTimer) {
+          clearTimeout(stopTimer);
+          stopTimer = null;
+        }
+        stopOverlay.classList.remove('visible');
+      }
+
+      function clearRootlineTyping() {
+        if (rootlineTimer) {
+          clearTimeout(rootlineTimer);
+          rootlineTimer = null;
+        }
+      }
+
+      function showStopReveal() {
+        stopOverlay.setAttribute('aria-hidden', 'false');
+        stopOverlay.classList.add('visible');
+      }
+
+      function hideStopReveal() {
+        clearStopReveal();
+        stopOverlay.setAttribute('aria-hidden', 'true');
+      }
+
+      function hideMemoReveal() {
+        clearMemoTyping();
+        clearStopReveal();
+        clearRootlineTyping();
+        typedMemo.textContent = '';
+        rootline.textContent = '';
+        rootline.setAttribute('data-text', '');
+        rootline.classList.remove('visible');
+        typedPanel.classList.remove('visible');
+      }
+
+      function showRootline() {
+        clearRootlineTyping();
+        rootline.classList.add('visible');
+        rootline.textContent = '';
+        rootline.setAttribute('data-text', '');
+
+        let index = 0;
+        function typeRootline() {
+          const partialText = rootlineText.slice(0, index);
+          rootline.textContent = partialText;
+          rootline.setAttribute('data-text', partialText);
+          index += 1;
+
+          if (index <= rootlineText.length) {
+            rootlineTimer = setTimeout(typeRootline, 115);
+          }
+        }
+
+        typeRootline();
+      }
+
+      function revealMemo() {
+        clearMemoTyping();
+        clearStopReveal();
+        typedPanel.classList.add('visible');
+        typedMemo.textContent = '';
+
+        let index = 0;
+        function typeNext() {
+          typedMemo.textContent = memoText.slice(0, index);
+          index += 1;
+
+          if (index <= memoText.length) {
+            memoTimer = setTimeout(typeNext, 16);
+          } else {
+            stopTimer = setTimeout(showStopReveal, 5000);
+          }
+        }
+
+        typeNext();
+      }
+
+      function evaluateFlagState() {
+        const flaggedList = Array.from(flaggedSamples).sort();
+        const isCorrect = flaggedList.length === 2
+          && flaggedList.every(sample => correctAnomalies.has(sample))
+          && Array.from(correctAnomalies).every(sample => flaggedSamples.has(sample));
+
+        if (isCorrect) {
+          revealMemo();
+        } else {
+          hideMemoReveal();
+        }
+      }
+
+      function updateHoverTip() {
+        if (!selectedSample) {
+          hoverPanel.querySelector('.hover-tip').textContent = 'Flag as anomalous';
+          return;
+        }
+
+        const sample = selectedSample.dataset.sample;
+        hoverPanel.querySelector('.hover-tip').textContent = flaggedSamples.has(sample) ? 'Anomaly flagged' : 'Flag as anomalous';
+      }
+
+      function setSelectedSample(row) {
+        sampleRows.forEach(item => item.classList.toggle('selected', item === row));
+        selectedSample = row;
+        updateHoverTip();
+      }
+
+      function toggleFlag(row) {
+        const sample = row.dataset.sample;
+        if (flaggedSamples.has(sample)) {
+          flaggedSamples.delete(sample);
+          row.classList.remove('flagged');
+        } else {
+          flaggedSamples.add(sample);
+          row.classList.add('flagged');
+        }
+
+        evaluateFlagState();
+        setSelectedSample(row);
+      }
+
+      function showHoverPanel(row, event) {
+        setSelectedSample(row);
+        const title = row.querySelector('td:first-child')?.textContent || row.dataset.sample;
+        hoverPanel.querySelector('.hover-title').textContent = title;
+        hoverPanel.classList.add('visible');
+        hoverPanel.style.left = `${event.clientX + 16}px`;
+        hoverPanel.style.top = `${event.clientY + 16}px`;
+      }
+
+      function hideHoverPanel() {
+        hoverPanel.classList.remove('visible');
+      }
+
+      sampleRows.forEach(row => {
+        row.addEventListener('mouseenter', event => {
+          showHoverPanel(row, event);
+        });
+
+        row.addEventListener('mousemove', event => {
+          if (hoverPanel.classList.contains('visible')) {
+            hoverPanel.style.left = `${event.clientX + 16}px`;
+            hoverPanel.style.top = `${event.clientY + 16}px`;
+          }
+        });
+
+        row.addEventListener('mouseleave', hideHoverPanel);
+        row.addEventListener('click', () => toggleFlag(row));
+      });
+
+      stopOverlay.addEventListener('animationend', event => {
+        if (event.animationName === 'stop-flash') {
+          hideStopReveal();
+          showRootline();
+        }
+      });
+
+      document.addEventListener('click', event => {
+        if (!hoverPanel.contains(event.target) && !event.target.closest('[data-sample]')) {
+          hideHoverPanel();
+        }
+      });
+
+      hideHoverPanel();
+      hideMemoReveal();
+    </script>
+  </body>
+</html>

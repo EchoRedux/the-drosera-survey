@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Field Survey I | The Drosera Survey</title>
+    <script src="auth.js"></script>
+    <style>
+      :root {
+        --bg: #060b08;
+        --panel: rgba(16, 24, 20, 0.94);
+        --line: rgba(185, 163, 114, 0.35);
+        --text: #f1e7cf;
+        --muted: #8e998e;
+        --accent: #c9a96d;
+        --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(123, 139, 99, 0.18), transparent 22%),
+          linear-gradient(135deg, #040705 0%, #0b140f 45%, #050806 100%);
+        min-height: 100vh;
+        padding: 28px;
+      }
+
+      .page {
+        max-width: 1200px;
+        margin: 0 auto;
+        border: 1px solid var(--line);
+        background: linear-gradient(180deg, rgba(10, 16, 13, 0.96), rgba(8, 12, 10, 0.98));
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .hero {
+        padding: 32px 36px 20px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.4em;
+        color: var(--accent);
+        font-size: 0.78rem;
+        margin-bottom: 10px;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: clamp(1.8rem, 2.8vw, 2.4rem);
+        letter-spacing: 0.04em;
+      }
+
+      .subtitle {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.7;
+        max-width: 760px;
+      }
+
+      .back-link {
+        display: inline-block;
+        margin: 16px 36px 0;
+        color: var(--accent);
+        text-decoration: none;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        font-size: 0.82rem;
+      }
+
+      .survey-layout {
+        padding: 24px 36px 36px;
+      }
+
+      .survey-panel {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        padding: 20px;
+        min-height: 360px;
+      }
+
+      .entry-title {
+        margin: 0 0 10px;
+        font-size: 1rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+
+      .entry-meta {
+        color: var(--muted);
+        font-size: 0.92rem;
+        margin-bottom: 16px;
+      }
+
+      .archive-reference {
+        display: inline-block;
+        margin: 8px 0 18px;
+        padding: 10px 14px;
+        border: 1px solid rgba(185, 163, 114, 0.28);
+        background: rgba(185, 163, 114, 0.12);
+        color: var(--text);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        font-size: 0.84rem;
+      }
+
+      .entry-body {
+        color: var(--text);
+        line-height: 1.8;
+        font-size: 0.98rem;
+      }
+
+      @media (max-width: 840px) {
+        body { padding: 12px; }
+        .hero, .back-link, .survey-layout { padding-left: 18px; padding-right: 18px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <section class="hero">
+        <div class="eyebrow">Field Archive</div>
+        <h1>Field Survey I</h1>
+        <p class="subtitle">Wetland margin observations and specimen collection notes from the southern transect.</p>
+      </section>
+
+      <a class="back-link" href="index.html">← Return to Archive</a>
+
+      <section class="survey-layout">
+        <div class="survey-panel">
+          <h2 class="entry-title">Field Survey Notes</h2>
+          <div class="entry-meta">Archive record</div>
+          <div class="archive-reference">Archive Reference: DS-FS-001</div>
+          <div class="entry-body">
+            <p><strong>17 March 1931 // Southern wetland margin</strong></p>
+            <p>A living <em>Drosera capillaris</em> population was recorded along the wetland edge, approximately twelve paces north of Marker 12. The plants formed low basal rosettes in saturated, acidic soil. Several leaves carried fine organic material caught among the glandular tentacles.</p>
+            <p>One detached wetland fragment was lifted with sterile forceps, folded into archival paper, and sealed in the biological evidence packet before the burial sample was collected. The packet was marked <strong>MO-31-BOT-003</strong> and transferred with the other biological materials for laboratory examination.</p>
+            <p><strong>Observation 13 // accession cross-reference</strong></p>
+            <p>The fragment packet was placed beside the field notebook and entered as Observation 13 before departure. No grave soil was attached to the fragment at collection; its significance was the shared route through the evidence packet, not a common point of origin.</p>
+            <p class="archive-reference">Field note: fragment sealed before burial sample transfer</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>

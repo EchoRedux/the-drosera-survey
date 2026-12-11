@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Photograph II | The Drosera Survey</title>
+    <script src="auth.js"></script>
+    <style>
+      :root {
+        --bg: #060b08;
+        --panel: rgba(16, 24, 20, 0.92);
+        --line: rgba(185, 163, 114, 0.35);
+        --text: #f1e7cf;
+        --muted: #8e998e;
+        --accent: #c9a96d;
+        --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        padding: 28px;
+        min-height: 100vh;
+        color: var(--text);
+        font-family: "Georgia", "Times New Roman", serif;
+        background:
+          radial-gradient(circle at top left, rgba(123, 139, 99, 0.18), transparent 22%),
+          linear-gradient(135deg, #040705 0%, #0b140f 45%, #050806 100%);
+      }
+
+      .page {
+        max-width: 1100px;
+        margin: 0 auto;
+        border: 1px solid var(--line);
+        background: linear-gradient(180deg, rgba(10, 16, 13, 0.96), rgba(8, 12, 10, 0.98));
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .hero {
+        padding: 32px 36px 20px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .eyebrow {
+        margin-bottom: 10px;
+        color: var(--accent);
+        font-size: 0.78rem;
+        letter-spacing: 0.4em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: clamp(1.8rem, 2.8vw, 2.4rem);
+        letter-spacing: 0.04em;
+      }
+
+      .subtitle {
+        max-width: 760px;
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+
+      .back-link {
+        display: inline-block;
+        margin: 16px 36px 0;
+        color: var(--accent);
+        text-decoration: none;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        font-size: 0.82rem;
+      }
+
+      .photo-layout {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 24px;
+        padding: 24px 36px 36px;
+      }
+
+      .photo-frame {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        padding: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .photo-print {
+        width: 100%;
+        max-width: 420px;
+        padding: 14px 14px 34px;
+        background: #d8ceb3;
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+        transform: rotate(1deg);
+      }
+
+      .photo-print svg {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+
+      .photo-caption {
+        margin-top: 10px;
+        color: #4a4130;
+        font-family: Consolas, "Courier New", monospace;
+        font-size: 0.7rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        text-align: center;
+      }
+
+      .notes-panel {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        padding: 22px;
+      }
+
+      .notes-panel h2 {
+        margin: 0 0 12px;
+        font-size: 1rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+
+      .notes-panel p {
+        margin: 0 0 14px;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+
+      .pending-note {
+        border: 1px dashed rgba(185, 163, 114, 0.4);
+        padding: 12px 14px;
+        color: var(--accent);
+        font-family: Consolas, "Courier New", monospace;
+        font-size: 0.78rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      @media (max-width: 840px) {
+        body { padding: 12px; }
+        .hero, .back-link, .photo-layout { padding-left: 18px; padding-right: 18px; }
+        .photo-layout { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <section class="hero">
+        <div class="eyebrow">Photographic Archive</div>
+        <h1>Photograph II</h1>
+        <p class="subtitle">Recovered field photograph. Restoration incomplete.</p>
+      </section>
+
+      <a class="back-link" href="index.html">Return to Archive</a>
+
+      <section class="photo-layout">
+        <div class="photo-frame">
+          <div>
+            <div class="photo-print">
+              <svg viewBox="0 0 420 320" role="img" aria-label="Damaged photograph with obscured subject">
+                <rect width="420" height="320" fill="#c2b48a" />
+                <rect width="420" height="320" fill="#a8c0a4" opacity="0.3" />
+                <g fill="#000" opacity="0.55">
+                  <path d="M0 0 L110 0 L60 320 L0 320 Z" />
+                  <path d="M300 0 L420 0 L420 130 L340 320 L260 320 Z" />
+                </g>
+                <circle cx="230" cy="150" r="46" fill="#2c2a20" opacity="0.7" />
+                <text x="210" y="300" text-anchor="middle" fill="#3d3524" font-family="Consolas, monospace" font-size="11" letter-spacing="2">DS-P-002</text>
+              </svg>
+            </div>
+            <p class="photo-caption">Subject obscured by print damage</p>
+          </div>
+        </div>
+
+        <div class="notes-panel">
+          <h2>Archivist Notes</h2>
+          <p>Water damage and chemical staining have destroyed most of the print's detail. The archive has not yet located an authorization record referencing this photograph, so a full description cannot be provided.</p>
+          <p class="pending-note">[pending] Authorization code not yet recovered.</p>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>

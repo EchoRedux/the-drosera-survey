@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Photograph I | The Drosera Survey</title>
+    <script src="auth.js"></script>
+    <style>
+      :root {
+        --bg: #060b08;
+        --panel: rgba(16, 24, 20, 0.92);
+        --line: rgba(185, 163, 114, 0.35);
+        --text: #f1e7cf;
+        --muted: #8e998e;
+        --accent: #c9a96d;
+        --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        padding: 28px;
+        min-height: 100vh;
+        color: var(--text);
+        font-family: "Georgia", "Times New Roman", serif;
+        background:
+          radial-gradient(circle at top left, rgba(123, 139, 99, 0.18), transparent 22%),
+          linear-gradient(135deg, #040705 0%, #0b140f 45%, #050806 100%);
+      }
+
+      .page {
+        max-width: 1100px;
+        margin: 0 auto;
+        border: 1px solid var(--line);
+        background: linear-gradient(180deg, rgba(10, 16, 13, 0.96), rgba(8, 12, 10, 0.98));
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .hero {
+        padding: 32px 36px 20px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .eyebrow {
+        margin-bottom: 10px;
+        color: var(--accent);
+        font-size: 0.78rem;
+        letter-spacing: 0.4em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: clamp(1.8rem, 2.8vw, 2.4rem);
+        letter-spacing: 0.04em;
+      }
+
+      .subtitle {
+        max-width: 760px;
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+
+      .back-link {
+        display: inline-block;
+        margin: 16px 36px 0;
+        color: var(--accent);
+        text-decoration: none;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        font-size: 0.82rem;
+      }
+
+      .photo-layout {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 24px;
+        padding: 24px 36px 36px;
+      }
+
+      .photo-frame {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        padding: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .photo-print {
+        width: 100%;
+        max-width: 420px;
+        padding: 14px 14px 34px;
+        background: #d8ceb3;
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+        transform: rotate(-1.2deg);
+      }
+
+      .photo-print svg {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+
+      .photo-caption {
+        margin-top: 10px;
+        color: #4a4130;
+        font-family: Consolas, "Courier New", monospace;
+        font-size: 0.7rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        text-align: center;
+      }
+
+      .notes-panel {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        padding: 22px;
+      }
+
+      .notes-panel h2 {
+        margin: 0 0 12px;
+        font-size: 1rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+
+      .notes-panel p {
+        margin: 0 0 14px;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+
+      .notes-panel dl {
+        margin: 18px 0 0;
+        border-top: 1px solid var(--line);
+        padding-top: 14px;
+      }
+
+      .notes-panel dl div {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px;
+        font-family: Consolas, "Courier New", monospace;
+        font-size: 0.78rem;
+      }
+
+      .notes-panel dt { color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; }
+      .notes-panel dd { margin: 0; color: var(--text); text-align: right; }
+
+      @media (max-width: 840px) {
+        body { padding: 12px; }
+        .hero, .back-link, .photo-layout { padding-left: 18px; padding-right: 18px; }
+        .photo-layout { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <section class="hero">
+        <div class="eyebrow">Photographic Archive</div>
+        <h1>Photograph I</h1>
+        <p class="subtitle">Recovered field photograph, spring 1931. Silver print, moderate edge damage.</p>
+      </section>
+
+      <a class="back-link" href="index.html">Return to Archive</a>
+
+      <section class="photo-layout">
+        <div class="photo-frame">
+          <div>
+            <div class="photo-print">
+              <svg viewBox="0 0 420 320" role="img" aria-label="Sepia photograph of a wetland treeline">
+                <rect width="420" height="320" fill="#c9b98d" />
+                <rect width="420" height="230" fill="#a8c0a4" opacity="0.55" />
+                <rect y="220" width="420" height="100" fill="#8a7a52" opacity="0.6" />
+                <g fill="#3f4a34" opacity="0.85">
+                  <path d="M30 230 L46 130 L62 230 Z" />
+                  <path d="M70 230 L92 100 L114 230 Z" />
+                  <path d="M120 230 L138 150 L156 230 Z" />
+                  <path d="M170 230 L196 90 L222 230 Z" />
+                  <path d="M230 230 L250 140 L270 230 Z" />
+                  <path d="M280 230 L306 110 L332 230 Z" />
+                  <path d="M340 230 L360 160 L380 230 Z" />
+                </g>
+                <ellipse cx="210" cy="255" rx="180" ry="10" fill="#5c6b4a" opacity="0.4" />
+                <text x="210" y="300" text-anchor="middle" fill="#3d3524" font-family="Consolas, monospace" font-size="11" letter-spacing="2">DS-P-001</text>
+              </svg>
+            </div>
+            <p class="photo-caption">Treeline beyond the survey marker</p>
+          </div>
+        </div>
+
+        <div class="notes-panel">
+          <h2>Archivist Notes</h2>
+          <p>The print shows a stand of trees along the northern edge of the surveyed tract. No figures are visible in the frame. The photograph was recovered folded inside the field notebook, separate from the rest of the negatives.</p>
+          <p>Handwriting on the reverse is faint and partially illegible. The archive has transcribed what remains legible below.</p>
+          <dl>
+            <div><dt>Accession</dt><dd>DS-P-001</dd></div>
+            <div><dt>Medium</dt><dd>Silver gelatin print</dd></div>
+            <div><dt>Condition</dt><dd>Edge damage, foxing</dd></div>
+            <div><dt>Reverse note</dt><dd>"...past the marker..."</dd></div>
+          </dl>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Field Journal I | The Drosera Survey</title>
+    <script src="auth.js"></script>
+    <style>
+      :root {
+        --bg: #060b08;
+        --panel: rgba(16, 24, 20, 0.92);
+        --line: rgba(185, 163, 114, 0.35);
+        --text: #f1e7cf;
+        --muted: #8e998e;
+        --accent: #c9a96d;
+        --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        font-family: "Georgia", "Times New Roman", serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(123, 139, 99, 0.18), transparent 22%),
+          linear-gradient(135deg, #040705 0%, #0b140f 45%, #050806 100%);
+        min-height: 100vh;
+        padding: 28px;
+      }
+
+      .page {
+        max-width: 1200px;
+        margin: 0 auto;
+        border: 1px solid var(--line);
+        background: linear-gradient(180deg, rgba(10, 16, 13, 0.96), rgba(8, 12, 10, 0.98));
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .hero {
+        padding: 32px 36px 20px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.4em;
+        color: var(--accent);
+        font-size: 0.78rem;
+        margin-bottom: 10px;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: clamp(1.8rem, 2.8vw, 2.4rem);
+        letter-spacing: 0.04em;
+      }
+
+      .subtitle {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.7;
+        max-width: 760px;
+      }
+
+      .back-link {
+        display: inline-block;
+        margin: 16px 36px 0;
+        color: var(--accent);
+        text-decoration: none;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        font-size: 0.82rem;
+      }
+
+      .journal-layout {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 24px;
+        padding: 24px 36px 36px;
+      }
+
+      .journal-panel,
+      .image-panel {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        padding: 20px;
+      }
+
+      .journal-panel {
+        min-height: 480px;
+      }
+
+      .entry-title {
+        margin: 0 0 10px;
+        font-size: 1rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+
+      .entry-date {
+        margin: 0 0 16px;
+        color: var(--muted);
+        font-size: 0.92rem;
+        font-weight: normal;
+        letter-spacing: 0.08em;
+      }
+
+      .archive-reference {
+        display: inline-block;
+        margin: 8px 0 18px;
+        padding: 10px 14px;
+        border: 1px solid rgba(185, 163, 114, 0.28);
+        background: rgba(185, 163, 114, 0.12);
+        color: var(--text);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        font-size: 0.84rem;
+      }
+
+      .entry-body {
+        color: var(--text);
+        line-height: 1.8;
+        font-size: 0.98rem;
+      }
+
+      .entry-body p {
+        margin: 0 0 18px;
+      }
+
+      .entry-body ul {
+        margin: 0;
+        padding-left: 22px;
+      }
+
+      .image-panel {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .journal-image {
+        width: 100%;
+        min-height: 360px;
+        border: 1px solid rgba(185, 163, 114, 0.24);
+        background: #020403;
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,0.03);
+        position: relative;
+        overflow: hidden;
+        object-fit: cover;
+        cursor: zoom-in;
+      }
+
+      .image-lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        display: grid;
+        place-items: center;
+        padding: 28px;
+        background: rgba(2, 4, 3, 0.9);
+        overflow: hidden;
+        cursor: zoom-out;
+      }
+
+      .image-lightbox img {
+        max-width: 94vw;
+        max-height: 94vh;
+        object-fit: contain;
+        box-shadow: 0 18px 60px rgba(0, 0, 0, 0.65);
+        cursor: default;
+      }
+
+      .image-magnifier {
+        position: fixed;
+        z-index: 31;
+        width: 180px;
+        height: 180px;
+        border: 3px solid var(--accent);
+        border-radius: 50%;
+        background-repeat: no-repeat;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.7), inset 0 0 0 2px rgba(2, 4, 3, 0.55);
+        pointer-events: auto;
+        transform: translate(-50%, -50%);
+        display: none;
+        cursor: grab;
+      }
+
+      .image-magnifier.dragging {
+        cursor: grabbing;
+      }
+
+      @media (max-width: 840px) {
+        body { padding: 12px; }
+        .hero, .back-link, .journal-layout { padding-left: 18px; padding-right: 18px; }
+        .journal-layout { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <section class="hero">
+        <div class="eyebrow">Field Archive</div>
+        <h1>Field Journal I</h1>
+        <p class="subtitle">
+          A first-hand field record from the opening day of the survey. Taken by Elias Whitlock.
+        </p>
+      </section>
+
+      <a class="back-link" href="index.html">← Return to Archive</a>
+
+      <section class="journal-layout">
+        <div class="journal-panel">
+          <h2 class="entry-title">Observation Ledger</h2>
+          <h3 class="entry-date">April 14, 1931</h3>
+          <div class="archive-reference">Archive Reference: DS-J-001</div>
+          <div class="entry-body">
+            <p>Arrived at the western edge of the Choctawhatchee wet prairie shortly after sunrise.</p>
+            <p>The sundew (Drosera capillaris) thrives in unexpected abundance here. Root systems appear to orient toward something. Perhaps moisture.</p>
+            <p>Marker 12's recorded position differs noticeably from its actual physical location. The marker may have been moved.</p>
+            <p>Observations logged:</p>
+            <ul>
+              <li>03</li>
+              <li>11</li>
+              <li>08</li>
+              <li>15</li>
+              <li>02</li>
+              <li>06</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="image-panel">
+          <img class="journal-image" src="Field%20Journal%201.png" alt="Field Journal I archive image" />
+        </div>
+      </section>
+    </div>
+
+    <script>
+      document.querySelectorAll('img[alt]').forEach(image => {
+        image.addEventListener('click', () => {
+          const lightbox = document.createElement('div');
+          const enlargedImage = document.createElement('img');
+          const magnifier = document.createElement('div');
+          lightbox.className = 'image-lightbox';
+          magnifier.className = 'image-magnifier';
+          enlargedImage.src = image.src;
+          enlargedImage.alt = image.alt;
+          lightbox.appendChild(enlargedImage);
+          lightbox.appendChild(magnifier);
+          document.body.appendChild(lightbox);
+          let lensFrame = 0;
+          let pendingX = 0;
+          let pendingY = 0;
+          let lensSourceReady = false;
+          const updateMagnifier = (clientX, clientY) => {
+            const imageBounds = enlargedImage.getBoundingClientRect();
+            const lensRadius = 90;
+            const edgeReach = 42;
+            const x = Math.max(imageBounds.left - edgeReach, Math.min(imageBounds.right + edgeReach, clientX));
+            const y = Math.max(imageBounds.top - edgeReach, Math.min(imageBounds.bottom + edgeReach, clientY));
+            if (imageBounds.width < lensRadius * 2 || imageBounds.height < lensRadius * 2) {
+              return;
+            }
+            const zoom = 2;
+            const lensSize = 180;
+            magnifier.style.display = 'block';
+            magnifier.style.left = `${x}px`;
+            magnifier.style.top = `${y}px`;
+            if (!lensSourceReady) return;
+            magnifier.style.backgroundPosition = `-${(x - imageBounds.left) * zoom - lensSize / 2}px -${(y - imageBounds.top) * zoom - lensSize / 2}px`;
+          };
+
+          const scheduleMagnifierUpdate = (clientX, clientY) => {
+            pendingX = clientX;
+            pendingY = clientY;
+            if (lensFrame) return;
+            lensFrame = requestAnimationFrame(() => {
+              lensFrame = 0;
+              updateMagnifier(pendingX, pendingY);
+            });
+          };
+
+          const prepareLensSource = () => {
+            const imageBounds = enlargedImage.getBoundingClientRect();
+            const zoom = 2;
+            const sourceCanvas = document.createElement('canvas');
+            sourceCanvas.width = Math.round(imageBounds.width * zoom);
+            sourceCanvas.height = Math.round(imageBounds.height * zoom);
+            sourceCanvas.getContext('2d').drawImage(enlargedImage, 0, 0, sourceCanvas.width, sourceCanvas.height);
+            magnifier.style.backgroundImage = `url("${sourceCanvas.toDataURL('image/jpeg', 0.86)}")`;
+            magnifier.style.backgroundSize = `${sourceCanvas.width}px ${sourceCanvas.height}px`;
+            lensSourceReady = true;
+          };
+
+          const positionLensAtCenter = () => {
+            prepareLensSource();
+            const imageBounds = enlargedImage.getBoundingClientRect();
+            updateMagnifier((imageBounds.left + imageBounds.right) / 2, (imageBounds.top + imageBounds.bottom) / 2);
+          };
+
+          magnifier.addEventListener('pointerdown', event => {
+            event.stopPropagation();
+            magnifier.setPointerCapture(event.pointerId);
+            magnifier.classList.add('dragging');
+          });
+          magnifier.addEventListener('pointermove', event => {
+            if (magnifier.hasPointerCapture(event.pointerId)) scheduleMagnifierUpdate(event.clientX, event.clientY);
+          });
+          lightbox.addEventListener('pointermove', event => {
+            if (magnifier.hasPointerCapture(event.pointerId)) scheduleMagnifierUpdate(event.clientX, event.clientY);
+          });
+          magnifier.addEventListener('pointerup', event => {
+            if (magnifier.hasPointerCapture(event.pointerId)) magnifier.releasePointerCapture(event.pointerId);
+            magnifier.classList.remove('dragging');
+          });
+          enlargedImage.addEventListener('load', positionLensAtCenter);
+          if (enlargedImage.complete) positionLensAtCenter();
+          lightbox.addEventListener('click', event => {
+            if (event.target === lightbox) lightbox.remove();
+          });
+          document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') lightbox.remove();
+          }, { once: true });
+        });
+      });
+    </script>
+  </body>
+</html>
