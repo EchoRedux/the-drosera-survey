@@ -188,15 +188,26 @@
     <script>
       document.querySelectorAll('img[alt]').forEach(image => {
         image.addEventListener('click', () => {
+          const hasFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
           const lightbox = document.createElement('div');
           const enlargedImage = document.createElement('img');
-          const magnifier = document.createElement('div');
           lightbox.className = 'image-lightbox';
-          magnifier.className = 'image-magnifier';
           enlargedImage.src = image.currentSrc;
           enlargedImage.alt = image.alt;
           enlargedImage.decoding = 'async';
           lightbox.appendChild(enlargedImage);
+          lightbox.addEventListener('click', event => {
+            if (event.target === lightbox) lightbox.remove();
+          });
+          document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') lightbox.remove();
+          }, { once: true });
+          if (!hasFinePointer) {
+            document.body.appendChild(lightbox);
+            return;
+          }
+          const magnifier = document.createElement('div');
+          magnifier.className = 'image-magnifier';
           lightbox.appendChild(magnifier);
           document.body.appendChild(lightbox);
           const updateMagnifier = (clientX, clientY) => {
@@ -240,12 +251,6 @@
           });
           enlargedImage.addEventListener('load', positionLensAtCenter);
           if (enlargedImage.complete) positionLensAtCenter();
-          lightbox.addEventListener('click', event => {
-            if (event.target === lightbox) lightbox.remove();
-          });
-          document.addEventListener('keydown', event => {
-            if (event.key === 'Escape') lightbox.remove();
-          }, { once: true });
         });
       });
     </script>
