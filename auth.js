@@ -174,7 +174,7 @@
       <form class="auth-panel">
         <div class="auth-kicker">Museum Terminal // Identity Required</div>
         <h1>Archive Access</h1>
-        <p>Present an authorized witness before the recovered records can be viewed.</p>
+        <p>Present authorization before the recovered records can be viewed.</p>
         <label for="auth-username">Username</label>
         <input id="auth-username" name="username" autocomplete="username" required />
         <label for="auth-password">Password</label>
