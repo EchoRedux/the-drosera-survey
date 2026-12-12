@@ -227,6 +227,10 @@
         cursor: grabbing;
       }
 
+      @media (max-width: 768px), (hover: none), (pointer: coarse) {
+        .image-magnifier { display: none !important; }
+      }
+
       .sketch-caption {
         display: flex;
         justify-content: space-between;
@@ -723,7 +727,7 @@
       }
 
       function openImageLightbox(image) {
-        const hasFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        const isMobileViewport = window.matchMedia('(max-width: 768px), (hover: none), (pointer: coarse)').matches;
         const lightbox = document.createElement('div');
         const enlargedImage = document.createElement('img');
         lightbox.className = 'image-lightbox';
@@ -737,7 +741,7 @@
         document.addEventListener('keydown', event => {
           if (event.key === 'Escape') lightbox.remove();
         }, { once: true });
-        if (!hasFinePointer) {
+        if (isMobileViewport) {
           document.body.appendChild(lightbox);
           return;
         }

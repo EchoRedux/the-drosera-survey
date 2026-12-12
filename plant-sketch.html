@@ -199,6 +199,10 @@
         cursor: grabbing;
       }
 
+      @media (max-width: 768px), (hover: none), (pointer: coarse) {
+        .image-magnifier { display: none !important; }
+      }
+
       @media (max-width: 840px) {
         body { padding: 12px; }
         .hero, .back-link, .journal-layout { padding-left: 18px; padding-right: 18px; }
@@ -259,7 +263,7 @@
     <script>
       document.querySelectorAll('img[alt]').forEach(image => {
         image.addEventListener('click', () => {
-          const hasFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+          const isMobileViewport = window.matchMedia('(max-width: 768px), (hover: none), (pointer: coarse)').matches;
           const lightbox = document.createElement('div');
           const enlargedImage = document.createElement('img');
           lightbox.className = 'image-lightbox';
@@ -273,7 +277,7 @@
           document.addEventListener('keydown', event => {
             if (event.key === 'Escape') lightbox.remove();
           }, { once: true });
-          if (!hasFinePointer) {
+          if (isMobileViewport) {
             document.body.appendChild(lightbox);
             return;
           }
