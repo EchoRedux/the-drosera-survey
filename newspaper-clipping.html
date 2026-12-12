@@ -93,6 +93,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
+        min-width: 0;
         min-height: 620px;
         background: rgba(4, 8, 6, 0.96);
       }
@@ -100,6 +101,7 @@
       .document-image {
         display: block;
         width: 100%;
+        height: auto;
         max-height: 760px;
         object-fit: contain;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
@@ -152,7 +154,13 @@
       }
 
       @media (max-width: 520px) {
-        .clipping-panel { padding: 12px; }
+        body { padding: 8px; }
+        .hero, .back-link, .clipping-layout { padding-left: 12px; padding-right: 12px; }
+        .back-link { margin-left: 12px; margin-right: 12px; }
+        .clipping-layout { gap: 14px; padding-top: 16px; padding-bottom: 20px; }
+        .clipping-panel { min-height: 0; padding: 12px; }
+        .document-image { max-height: 70vh; }
+        .eyebrow { font-size: 0.7rem; letter-spacing: 0.22em; }
       }
     </style>
   </head>
@@ -168,11 +176,11 @@
 
       <section class="clipping-layout">
         <div class="clipping-panel">
-          <img class="document-image" src="Newspaper.png" alt="Newspaper clipping of The DeFuniak Herald" />
+          <img class="document-image" src="Newspaper.png" width="1700" height="2200" loading="lazy" decoding="async" alt="Newspaper clipping of The DeFuniak Herald" />
         </div>
 
         <div class="clipping-panel">
-          <img class="document-image" src="Archivist%20Copy.png" alt="Archivist's copy of the newspaper clipping" />
+          <img class="document-image" src="Archivist%20Copy.png" width="837" height="747" loading="lazy" decoding="async" alt="Archivist's copy of the newspaper clipping" />
         </div>
       </section>
     </div>
@@ -185,8 +193,9 @@
           const magnifier = document.createElement('div');
           lightbox.className = 'image-lightbox';
           magnifier.className = 'image-magnifier';
-          enlargedImage.src = image.src;
+          enlargedImage.src = image.currentSrc;
           enlargedImage.alt = image.alt;
+          enlargedImage.decoding = 'async';
           lightbox.appendChild(enlargedImage);
           lightbox.appendChild(magnifier);
           document.body.appendChild(lightbox);

@@ -116,6 +116,26 @@
   style.textContent = authStyles;
   document.head.appendChild(style);
 
+  const responsiveStyles = document.createElement('style');
+  responsiveStyles.textContent = `
+    img, svg, video, canvas { max-width: 100%; }
+    img { height: auto; }
+    @media (max-width: 600px) {
+      input, select, textarea { font-size: 16px !important; }
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+      }
+      .image-lightbox { padding: 8px; }
+      .image-lightbox img {
+        max-width: 100%;
+        max-height: 82vh;
+        max-height: 82dvh;
+      }
+    }
+  `;
+
   window.museumAuth = {
     getUser() {
       return sessionStorage.getItem(sessionKey);
@@ -191,5 +211,8 @@
     document.body.appendChild(status);
   }
 
-  document.addEventListener('DOMContentLoaded', showLogin);
+  document.addEventListener('DOMContentLoaded', () => {
+    document.head.appendChild(responsiveStyles);
+    showLogin();
+  });
 })();

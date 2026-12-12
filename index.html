@@ -200,6 +200,8 @@
         align-items: center;
       }
 
+      .terminal-input-row input { min-width: 0; }
+
       .prompt {
         color: var(--accent);
         font-family: "Consolas", "Courier New", monospace;
@@ -307,6 +309,15 @@
         .content { grid-template-columns: 1fr; }
         body { padding: 12px; }
         .hero, .content { padding-left: 18px; padding-right: 18px; }
+      }
+
+      @media (max-width: 520px) {
+        .hero { padding-top: 28px; }
+        .content { gap: 14px; padding-top: 16px; padding-bottom: 20px; }
+        .gallery, .terminal-panel { padding: 14px; }
+        .eyebrow { letter-spacing: 0.22em; }
+        .terminal-input-row { flex-wrap: wrap; }
+        .prompt { flex-basis: 100%; }
       }
     </style>
   </head>

@@ -375,7 +375,9 @@
 
       @media (max-width: 500px) {
         .grid-list { grid-template-columns: 1fr; }
-        .sketch-stage { min-height: 430px; }
+        .sketch-panel, .grids-panel { padding: 14px; }
+        .sketch-stage { min-height: 360px; }
+        .panel-heading { align-items: flex-start; flex-wrap: wrap; gap: 8px; }
         .sketch-caption { flex-direction: column; gap: 4px; }
       }
     </style>
@@ -580,7 +582,7 @@
 
       function makeSketch(seed, leaves, height, petals, imageSource, measurements, species, speciesMeasurements) {
         if (imageSource) {
-          return `<img src="${encodeURI(imageSource)}" alt="Botanical illustration for sample ${seed}" />`;
+          return `<img src="${encodeURI(imageSource)}" loading="lazy" decoding="async" alt="Botanical illustration for sample ${seed}" />`;
         }
         if (seed >= 5 && seed <= 8) {
           return makeLeafSketch(seed, seed === 5 ? 6 : seed === 6 ? 1 : seed === 7 ? 4 : 3, measurements);
@@ -726,8 +728,9 @@
         const magnifier = document.createElement('div');
         lightbox.className = 'image-lightbox';
         magnifier.className = 'image-magnifier';
-        enlargedImage.src = image.src;
+        enlargedImage.src = image.currentSrc;
         enlargedImage.alt = image.alt;
+        enlargedImage.decoding = 'async';
         lightbox.appendChild(enlargedImage);
         lightbox.appendChild(magnifier);
         document.body.appendChild(lightbox);

@@ -146,17 +146,17 @@
         display: flex;
         align-items: center;
         justify-content: center;
+        min-width: 0;
       }
 
       .archive-image {
+        display: block;
         width: 100%;
-        min-height: 360px;
+        height: auto;
         border: 1px solid rgba(185, 163, 114, 0.24);
         background: #020403;
         box-shadow: inset 0 0 0 1px rgba(255,255,255,0.03);
-        position: relative;
-        overflow: hidden;
-        object-fit: cover;
+        object-fit: contain;
         cursor: zoom-in;
       }
 
@@ -204,6 +204,16 @@
         .hero, .back-link, .journal-layout { padding-left: 18px; padding-right: 18px; }
         .journal-layout { grid-template-columns: 1fr; }
       }
+
+      @media (max-width: 520px) {
+        body { padding: 8px; }
+        .hero, .back-link, .journal-layout { padding-left: 12px; padding-right: 12px; }
+        .back-link { margin-left: 12px; margin-right: 12px; }
+        .journal-layout { gap: 14px; padding-top: 16px; padding-bottom: 20px; }
+        .journal-panel { min-height: 0; padding: 16px; }
+        .image-panel { padding: 10px; }
+        .eyebrow { font-size: 0.7rem; letter-spacing: 0.22em; }
+      }
     </style>
   </head>
   <body>
@@ -241,7 +251,7 @@
         </div>
 
         <div class="image-panel">
-          <img class="archive-image" src="Plant%20Sketch%201.jpg" alt="Plant Sketch I archive image" />
+          <img class="archive-image" src="Plant%20Sketch%201.jpg" width="2086" height="3396" loading="lazy" decoding="async" alt="Plant Sketch I archive image" />
         </div>
       </section>
     </div>
@@ -254,8 +264,9 @@
           const magnifier = document.createElement('div');
           lightbox.className = 'image-lightbox';
           magnifier.className = 'image-magnifier';
-          enlargedImage.src = image.src;
+          enlargedImage.src = image.currentSrc;
           enlargedImage.alt = image.alt;
+          enlargedImage.decoding = 'async';
           lightbox.appendChild(enlargedImage);
           lightbox.appendChild(magnifier);
           document.body.appendChild(lightbox);
